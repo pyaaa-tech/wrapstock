@@ -1,0 +1,212 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Fraunces";
+      src: url("assets/fonts/Fraunces-Italic-VF.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: italic;
+    }
+    @font-face {
+      font-family: "JBM";
+      src: url("assets/fonts/JetBrainsMono-VF.ttf") format("truetype");
+      font-weight: 100 800;
+      font-style: normal;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #c18e40;
+    }
+    #s3-defs {
+      position: absolute;
+      width: 0;
+      height: 0;
+    }
+    #s3-cardwrap {
+      position: absolute;
+      left: 220px;
+      top: 330px;
+      width: 640px;
+      height: 664px;
+    }
+    #s3-card {
+      position: absolute;
+      inset: 0;
+      background: #f5eddd;
+      border: 1px solid rgba(36, 28, 18, 0.22);
+      filter: url(#s3-ink);
+    }
+    #s3-card-label {
+      position: absolute;
+      left: 44px;
+      top: 40px;
+      font-family: "JBM", monospace;
+      font-weight: 500;
+      font-size: 24px;
+      line-height: 28px;
+      letter-spacing: 0.2em;
+      color: rgba(36, 28, 18, 0.8);
+      white-space: nowrap;
+    }
+    #s3-card-no {
+      position: absolute;
+      right: 44px;
+      top: 40px;
+      font-family: "JBM", monospace;
+      font-weight: 400;
+      font-size: 22px;
+      line-height: 28px;
+      letter-spacing: 0.2em;
+      color: rgba(36, 28, 18, 0.55);
+      white-space: nowrap;
+      margin-right: -0.2em;
+    }
+    #s3-plate {
+      position: absolute;
+      left: 79px;
+      top: 104px;
+      width: 482px;
+      height: 482px;
+      border: 1px solid rgba(36, 28, 18, 0.2);
+    }
+    #s3-old {
+      display: block;
+      width: 480px;
+      height: 480px;
+    }
+    #s3-text {
+      position: absolute;
+      left: 216px;
+      top: 1066px;
+      width: 700px;
+      font-family: "Fraunces", serif;
+      font-style: italic;
+      font-size: 96px;
+      line-height: 1.06;
+      letter-spacing: -0.01em;
+      color: #241c12;
+      font-variation-settings:
+        "opsz" 144,
+        "wght" 340,
+        "SOFT" 100,
+        "WONK" 0;
+    }
+    .s3-w {
+      display: inline-block;
+    }
+  </style>
+  <div id="root" data-composition-id="s3" data-width="1080" data-height="1920">
+    <svg id="s3-defs" aria-hidden="true" data-layout-ignore>
+      <!-- ink-in-water: swirl the card through fractal noise while a noise threshold eats it away -->
+      <filter
+        id="s3-ink"
+        x="-40%"
+        y="-40%"
+        width="180%"
+        height="180%"
+        color-interpolation-filters="sRGB"
+      >
+        <feTurbulence type="fractalNoise" baseFrequency="0.007" numOctaves="3" seed="4" result="swirl" />
+        <feDisplacementMap
+          id="s3-disp"
+          in="SourceGraphic"
+          in2="swirl"
+          scale="0"
+          xChannelSelector="R"
+          yChannelSelector="G"
+          result="moved"
+        />
+        <feTurbulence type="fractalNoise" baseFrequency="0.009" numOctaves="4" seed="9" result="grainy" />
+        <feColorMatrix
+          in="grainy"
+          type="matrix"
+          values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.4 0 0 0 0"
+          result="alpha"
+        />
+        <feComponentTransfer in="alpha" result="mask">
+          <feFuncA id="s3-thresh" type="linear" slope="3.2" intercept="2" />
+        </feComponentTransfer>
+        <feGaussianBlur in="mask" stdDeviation="7" result="softmask" />
+        <feGaussianBlur id="s3-soft" in="moved" stdDeviation="0" result="diffused" />
+        <feComposite in="diffused" in2="softmask" operator="in" />
+      </filter>
+    </svg>
+
+    <div id="s3-cardwrap">
+      <div id="s3-card">
+        <div id="s3-card-label">LOGO LAMA</div>
+        <div id="s3-card-no">ARKIB</div>
+        <div id="s3-plate">
+          <img id="s3-old" src="assets/logo-lama.png" alt="Logo lama Seri Lestari" />
+        </div>
+      </div>
+    </div>
+
+    <div id="s3-text">
+      <span class="s3-w">Terima</span> <span class="s3-w">kasih,</span><br /><span class="s3-w"
+        >wajah</span
+      >
+      <span class="s3-w">lama.</span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      // Card settles onto the gold field.
+      tl.fromTo(
+        "#s3-cardwrap",
+        { opacity: 0, y: 48, filter: "blur(10px)" },
+        { opacity: 1, y: 0, filter: "blur(0px)", duration: 1.4, ease: "expo.out" },
+        0.05,
+      );
+
+      // Thank-you line, word by word (beat 6.015).
+      gsap.utils.toArray("#s3-text .s3-w").forEach((w, i) => {
+        tl.fromTo(
+          w,
+          { opacity: 0, filter: "blur(12px)", y: 14 },
+          { opacity: 1, filter: "blur(0px)", y: 0, duration: 1.2, ease: "power2.out" },
+          0.76 + i * 0.1,
+        );
+      });
+
+      // Hero: ink-in-water dissolve (beat 7.415 → ~8.7).
+      tl.fromTo(
+        "#s3-disp",
+        { attr: { scale: 0 } },
+        { attr: { scale: 260 }, duration: 1.35, ease: "power2.in" },
+        2.16,
+      );
+      tl.fromTo(
+        "#s3-thresh",
+        { attr: { intercept: 2 } },
+        { attr: { intercept: -4 }, duration: 1.35, ease: "power1.inOut" },
+        2.16,
+      );
+      tl.fromTo(
+        "#s3-soft",
+        { attr: { stdDeviation: 0 } },
+        { attr: { stdDeviation: 9 }, duration: 1.35, ease: "power2.in" },
+        2.16,
+      );
+      tl.fromTo(
+        "#s3-card",
+        { scale: 1 },
+        { scale: 1.12, duration: 1.35, ease: "power2.out" },
+        2.16,
+      );
+
+      // Line leaves after the card is gone; a short gold hold before the ripple.
+      tl.to(
+        "#s3-text .s3-w",
+        { opacity: 0, filter: "blur(10px)", duration: 0.22, ease: "power2.in", stagger: 0.03 },
+        3.14,
+      );
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["s3"] = tl;
+    })();
+  </script>
+</template>

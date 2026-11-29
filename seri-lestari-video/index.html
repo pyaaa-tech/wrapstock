@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ms">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #000000;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: #000000;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      Seri Lestari Spa — logo baharu (9:16, 18.5 s)
+      Music: lagu.mp3 1.5 s → 20.0 s (assets/lagu-section.wav, -14.3 LUFS).
+      Beat grid (video s, 80.7 BPM): 2.295 3.035 3.775 4.515 5.255 6.015 6.695 7.415 8.145
+      8.945 9.665 10.525(HIT) 11.275 12.025 12.775 13.515 14.265 15.015 15.765 16.525
+    -->
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="18.5"
+      data-width="1080"
+      data-height="1920"
+    >
+      <!-- Scenes (lane 1). s4 runs on under the s5 curtains until they close. -->
+      <div
+        id="s1"
+        data-composition-id="s1"
+        data-composition-src="compositions/s1.html"
+        data-start="0"
+        data-duration="2.295"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 1"
+      ></div>
+      <div
+        id="s2"
+        data-composition-id="s2"
+        data-composition-src="compositions/s2.html"
+        data-start="2.295"
+        data-duration="2.96"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 1"
+      ></div>
+      <div
+        id="s3"
+        data-composition-id="s3"
+        data-composition-src="compositions/s3.html"
+        data-start="5.255"
+        data-duration="3.69"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 1"
+      ></div>
+      <div
+        id="s4"
+        data-composition-id="s4"
+        data-composition-src="compositions/s4.html"
+        data-start="8.945"
+        data-duration="5.45"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 1"
+      ></div>
+      <div
+        id="s6"
+        data-composition-id="s6"
+        data-composition-src="compositions/s6.html"
+        data-start="15.015"
+        data-duration="3.485"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 1"
+      ></div>
+
+      <!-- Curtain strips over the end of s4 and the start of s6 (lane 2). -->
+      <div
+        id="s5"
+        data-composition-id="s5"
+        data-composition-src="compositions/s5.html"
+        data-start="12.025"
+        data-duration="4.075"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 2"
+      ></div>
+
+      <!-- Magazine frame, corner labels, paper texture and grain over everything (lane 3). -->
+      <div
+        id="chrome"
+        data-composition-id="chrome"
+        data-composition-src="compositions/chrome.html"
+        data-start="0"
+        data-duration="18.5"
+        data-track-index="3"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 10"
+      ></div>
+
+      <audio
+        id="music"
+        class="clip"
+        src="assets/lagu-section.wav"
+        data-start="0"
+        data-duration="18.5"
+        data-track-index="4"
+        data-volume="1"
+        data-fade-in="0.5"
+        data-fade-out="1.5"
+      ></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

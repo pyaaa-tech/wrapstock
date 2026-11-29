@@ -1,0 +1,162 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Hanken Grotesk";
+      src: url("assets/fonts/HankenGrotesk-VF.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "JBM";
+      src: url("assets/fonts/JetBrainsMono-VF.ttf") format("truetype");
+      font-weight: 100 800;
+      font-style: normal;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #000000;
+    }
+    /* Same placement as s4 after its 1.04 settle: 1370 × 1.04 = 1424.8 px wide, mark centre (540, 820). */
+    #s6-logo {
+      position: absolute;
+      left: -172.4px;
+      top: 316.2px;
+      width: 1424.8px;
+      height: 1007.6px;
+    }
+    #s6-logo img {
+      display: block;
+      width: 1424.8px;
+      height: 1007.6px;
+    }
+    #s6-seal,
+    #s6-pandan {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1920px;
+    }
+    #s6-seal-text {
+      font-family: "JBM", monospace;
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: 0.2em;
+    }
+    .s6-line {
+      position: absolute;
+      left: 0;
+      width: 1080px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    #s6-addr {
+      top: 1262px;
+      font-family: "Hanken Grotesk", sans-serif;
+      font-weight: 400;
+      font-size: 31px;
+      line-height: 42px;
+      color: #f5eddd;
+    }
+    #s6-hours {
+      top: 1350px;
+      font-family: "Hanken Grotesk", sans-serif;
+      font-weight: 500;
+      font-size: 31px;
+      line-height: 40px;
+      color: #d1a961;
+    }
+    #s6-acc {
+      top: 1410px;
+      font-family: "JBM", monospace;
+      font-weight: 500;
+      font-size: 22px;
+      line-height: 26px;
+      letter-spacing: 0.2em;
+      text-indent: 0.2em;
+      color: rgba(245, 237, 221, 0.72);
+    }
+  </style>
+  <div id="root" data-composition-id="s6" data-width="1080" data-height="1920">
+    <div id="s6-logo" data-layout-allow-overflow>
+      <img src="assets/logo-baru.jpg" alt="Logo baharu Seri Lestari" />
+    </div>
+
+    <!-- Hero: circular text seal turning slowly around the new logo (24 s per turn) -->
+    <svg id="s6-seal" viewBox="0 0 1080 1920" data-layout-ignore data-layout-allow-overflow>
+      <defs>
+        <path id="s6-circle" d="M540 432 A 388 388 0 1 1 539.99 432 Z" />
+      </defs>
+      <circle cx="540" cy="820" r="366" fill="none" stroke="#D1A961" stroke-opacity="0.32" stroke-width="1" />
+      <g id="s6-seal-g">
+        <text id="s6-seal-text" fill="#D1A961">
+          <textPath href="#s6-circle" startOffset="0" textLength="2420" lengthAdjust="spacing">
+            SERI LESTARI SPA • WAJAH BAHARU • 2026 • SERI LESTARI SPA • WAJAH BAHARU • 2026 • SERI LESTARI SPA • WAJAH BAHARU • 2026 •
+          </textPath>
+        </text>
+      </g>
+    </svg>
+
+    <div id="s6-addr" class="s6-line">
+      No. 22, Jalan Flora Utama 1,<br />Taman Flora Utama, Batu Pahat
+    </div>
+    <div id="s6-hours" class="s6-line">Buka 9:30 pagi – 6 petang</div>
+    <div id="s6-acc" class="s6-line">AKAUN RASMI KEKAL SAMA</div>
+
+    <!-- pandan leaves, single-stroke line art, drawn in at the bottom-left corner -->
+    <svg id="s6-pandan" viewBox="0 0 1080 1920" data-layout-ignore>
+      <g
+        fill="none"
+        stroke="#D1A961"
+        stroke-opacity="0.7"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path class="s6-leaf" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"
+          d="M92 1858 C 110 1760, 150 1660, 232 1572 C 246 1600, 236 1640, 214 1672 C 176 1730, 130 1790, 104 1858" />
+        <path class="s6-leaf" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"
+          d="M112 1858 C 160 1790, 236 1724, 352 1690 C 352 1716, 330 1738, 300 1752 C 240 1780, 170 1816, 124 1858" />
+        <path class="s6-leaf" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"
+          d="M84 1858 C 80 1780, 66 1700, 76 1600 C 96 1622, 104 1660, 102 1700 C 100 1760, 94 1810, 94 1858" />
+        <path class="s6-leaf" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"
+          d="M130 1730 C 170 1680, 200 1630, 228 1580 M164 1790 C 220 1756, 280 1726, 344 1696" />
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const D = 3.485;
+
+      tl.fromTo(
+        "#s6-seal-g",
+        { rotation: 0, svgOrigin: "540 820" },
+        { rotation: (360 * D) / 24, svgOrigin: "540 820", duration: D, ease: "none" },
+        0,
+      );
+
+      // Details arrive once the curtains are open (beat 15.765).
+      ["#s6-addr", "#s6-hours", "#s6-acc"].forEach((sel, i) => {
+        tl.fromTo(
+          sel,
+          { opacity: 0, filter: "blur(10px)", y: 12 },
+          { opacity: 1, filter: "blur(0px)", y: 0, duration: 1.1, ease: "power2.out" },
+          0.33 + i * 0.14,
+        );
+      });
+
+      tl.fromTo(
+        "#s6-pandan .s6-leaf",
+        { attr: { "stroke-dashoffset": 1 } },
+        { attr: { "stroke-dashoffset": 0 }, duration: 1.8, ease: "power2.out", stagger: 0.16 },
+        1.0,
+      );
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["s6"] = tl;
+    })();
+  </script>
+</template>
