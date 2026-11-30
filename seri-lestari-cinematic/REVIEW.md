@@ -27,3 +27,9 @@
 - 12.06 s: for two frames the bloom lifts the whole frame toward pink. It is intentional, but it could be warmer.
 - In the orbiting phase (8–10 s), the particle cloud reads as a flat disc. A second, smaller depth layer would help.
 - The old logo's soft white background is part of the supplied file, so the card shows it as is.
+
+## Update: batik ornaments + typography
+
+- **Typography:** Gilda Display (headlines and sentences), Pinyon Script (the hero words "Perjalanan." and "baharu."), Tenor Sans (spaced capitals).
+- **Ornaments:** original batik ornament cascades on both sides. There are 233 vector motifs, generated in `tools/gen_orn.py` and inspired by the reference the client sent; nothing is copied from it. They grow in with the opening light, step back for the old card and the transformation, bloom in a ripple from the logo on the 12.025 s hit, and bloom again on the end card. The bands ease outward when the logo and wide lines are on screen.
+- **Measured:** check passes. 600 frames, 20.0 s, −14.4 LUFS, −1.2 dBFS peak.
