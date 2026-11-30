@@ -182,8 +182,9 @@ function audioInit() {
   const Ctor = window.AudioContext || window.webkitAudioContext;
   if (!Ctor) return;
   AC = new Ctor();
-  const comp = AC.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
-  out = AC.createGain(); out.gain.value = .9; out.connect(comp); comp.connect(AC.destination);
+  const comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = .005; comp.release.value = .2;
+  const lim = AC.createDynamicsCompressor(); lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .1;
+  out = AC.createGain(); out.gain.value = .9; out.connect(comp); comp.connect(lim); lim.connect(AC.destination);
   const conv = AC.createConvolver(), len = AC.sampleRate * 2.4, ir = AC.createBuffer(2, len, AC.sampleRate);
   for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
   conv.buffer = ir; revSend = AC.createGain(); revSend.gain.value = .35; revSend.connect(conv); conv.connect(out);
@@ -224,11 +225,8 @@ const SFX = {
     const hum = AC.createGain(); hum.gain.setValueAtTime(.0001, t); hum.gain.exponentialRampToValueAtTime(.006, t + 3); route(hum, 0);
     const h1 = AC.createOscillator(); h1.frequency.value = 120; h1.connect(hum); h1.start(t);
     const h2 = AC.createOscillator(); h2.frequency.value = 240; h2.type = 'triangle'; h2.connect(hum); h2.start(t);
-    const pad = AC.createGain(); pad.gain.setValueAtTime(.0001, t); pad.gain.exponentialRampToValueAtTime(.025, t + 4); route(pad, .6);
-    const lp = filt('lowpass', 500, .5, pad);
-    const d1 = AC.createOscillator(); d1.type = 'sawtooth'; d1.frequency.value = 55; d1.connect(lp); d1.start(t);
-    const d2 = AC.createOscillator(); d2.type = 'sawtooth'; d2.frequency.value = 82.6; d2.connect(lp); d2.start(t);
-    ambNodes = [n, h1, h2, d1, d2, g, hum, pad];
+    ambNodes = [n, h1, h2, g, hum];
+    score(t - .02);
   },
   spring(h = .7) {
     const t = AC.currentTime;
@@ -294,26 +292,122 @@ const SFX = {
   },
   finale() {
     const t = AC.currentTime;
-    ambNodes.slice(5).forEach(gn => { gn.gain.cancelScheduledValues(t); gn.gain.setValueAtTime(gn.gain.value || .0001, t); gn.gain.exponentialRampToValueAtTime(.0001, t + 3); });
+    ambNodes.slice(3).forEach(gn => { gn.gain.cancelScheduledValues(t); gn.gain.setValueAtTime(gn.gain.value || .0001, t); gn.gain.exponentialRampToValueAtTime(.0001, t + 3); });
     const gb = vca(t, .01, .55, 1.6, .3); const ob = osc('sine', 72, t, 1.8, gb); ob.frequency.exponentialRampToValueAtTime(34, t + 1.3);
     const gs = vca(t, .9, .07, 2.4, .9); noise(t, 3.5, filt('highpass', 6000, .7, gs));
-    const notes = [65.41, 130.81, 196.0, 261.63, 329.63, 392.0, 493.88, 587.33];
-    const pad = AC.createGain(); pad.gain.setValueAtTime(.0001, t); pad.gain.exponentialRampToValueAtTime(.09, t + 1.1);
-    pad.gain.setValueAtTime(.09, t + 3.4); pad.gain.exponentialRampToValueAtTime(.0001, t + 8.5); route(pad, .6);
-    const lp = filt('lowpass', 260, .8, pad); lp.frequency.setValueAtTime(260, t); lp.frequency.exponentialRampToValueAtTime(3400, t + 2.2); lp.frequency.exponentialRampToValueAtTime(1400, t + 7);
-    notes.forEach(f => [-7, 7].forEach(c => { const o = osc('sawtooth', f, t, 8.6, lp); o.detune.value = c; }));
-    [784, 1046.5, 1318.5, 1568, 2093].forEach((f, i) => {
-      const tt = t + .25 + i * .11, g = vca(tt, .002, .09, 1.8, .55);
-      osc('sine', f, tt, 2, g); osc('sine', f * 2.76, tt, .8, vca(tt, .002, .025, .6, .5));
-    });
   },
 };
+// ---------- score (original, synthesized, scheduled against the timeline) ----------
+let mbus = null;
+function newBus() {
+  if (mbus) { const old = mbus; old.gain.cancelScheduledValues(AC.currentTime); old.gain.setTargetAtTime(0, AC.currentTime, .06); setTimeout(() => old.disconnect(), 1500); }
+  mbus = AC.createGain(); mbus.gain.value = 1.15; route(mbus, .45);
+}
+function ramp(param, pts) { param.setValueAtTime(pts[0][1], pts[0][0]); for (let i = 1; i < pts.length; i++) param.linearRampToValueAtTime(pts[i][1], pts[i][0]); }
+// string/brass section: detuned saws through a lowpass, with vibrato and optional tremolo
+function section(freqs, t0, t1, p0, p1, o = {}) {
+  const att = o.att ?? .2, rel = o.rel ?? .3, end = t1 + rel + .1;
+  const g = AC.createGain(); g.connect(mbus);
+  ramp(g.gain, [[t0, 0], [t0 + att, p0], [t1, p1], [t1 + rel, 0]]);
+  let dst = g;
+  if (o.trem) {
+    const tg = AC.createGain(); tg.gain.value = .6; tg.connect(g); dst = tg;
+    const l = AC.createOscillator(); l.frequency.value = o.trem; const lg = AC.createGain(); lg.gain.value = .4;
+    l.connect(lg); lg.connect(tg.gain); l.start(t0); l.stop(end);
+  }
+  const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = .8; lp.connect(dst);
+  if (o.brass) { lp.frequency.setValueAtTime(350, t0); lp.frequency.exponentialRampToValueAtTime(o.cut || 4200, t0 + o.brass); lp.frequency.exponentialRampToValueAtTime((o.cut || 4200) * .5, end); }
+  else lp.frequency.value = o.cut || 1700;
+  const pg = AC.createGain(); pg.gain.value = 1 / (freqs.length * 2.2); pg.connect(lp);
+  const vl = AC.createOscillator(); vl.frequency.value = 5.2; const vg = AC.createGain(); vg.gain.value = 9; vl.connect(vg); vl.start(t0); vl.stop(end);
+  freqs.forEach(f => [-12, 0, 12].forEach(c => {
+    const x = AC.createOscillator(); x.type = 'sawtooth'; x.frequency.value = f; x.detune.value = c + (Math.random() - .5) * 5;
+    vg.connect(x.detune); x.connect(pg); x.start(t0); x.stop(end);
+  }));
+}
+function timp(t, f, peak) {
+  const g = AC.createGain(); g.connect(mbus);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + 1.5);
+  const a = AC.createOscillator(); a.frequency.setValueAtTime(f * 1.08, t); a.frequency.exponentialRampToValueAtTime(f, t + .12); a.connect(g); a.start(t); a.stop(t + 1.6);
+  const b = AC.createOscillator(); b.frequency.value = f * 1.51; const bg = AC.createGain(); bg.gain.value = .35; b.connect(bg); bg.connect(g); b.start(t); b.stop(t + .7);
+  const ng = AC.createGain(); ng.connect(mbus); ng.gain.setValueAtTime(peak * .6, t); ng.gain.exponentialRampToValueAtTime(.0001, t + .09);
+  const n = AC.createBufferSource(); n.buffer = noiseBuf; const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500;
+  n.connect(lp); lp.connect(ng); n.start(t, Math.random()); n.stop(t + .12);
+}
+function pluck(t, f, peak) {
+  const g = AC.createGain(); g.connect(mbus);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + .16);
+  const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 5; lp.frequency.setValueAtTime(2200, t); lp.frequency.exponentialRampToValueAtTime(380, t + .14); lp.connect(g);
+  [0, 7].forEach(c => { const x = AC.createOscillator(); x.type = 'sawtooth'; x.frequency.value = f; x.detune.value = c; x.connect(lp); x.start(t); x.stop(t + .2); });
+}
+function cymbal(t, peak, dec = 3) {
+  const g = AC.createGain(); g.connect(mbus);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dec);
+  const n = AC.createBufferSource(); n.buffer = noiseBuf; n.loop = true;
+  const hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3800;
+  const pk = AC.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = 8000; pk.gain.value = 8;
+  n.connect(hp); hp.connect(pk); pk.connect(g); n.start(t); n.stop(t + dec + .1);
+}
+function riser(t0, t1) {
+  const g = AC.createGain(); g.connect(mbus); ramp(g.gain, [[t0, 0], [t1 - .02, .3], [t1, 0]]);
+  const n = AC.createBufferSource(); n.buffer = noiseBuf; n.loop = true;
+  const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.5; bp.frequency.setValueAtTime(250, t0); bp.frequency.exponentialRampToValueAtTime(6000, t1);
+  n.connect(bp); bp.connect(g); n.start(t0); n.stop(t1 + .05);
+  const sg = AC.createGain(); sg.connect(mbus); ramp(sg.gain, [[t0, 0], [t1 - .02, .07], [t1, 0]]);
+  const x = AC.createOscillator(); x.type = 'sawtooth'; x.frequency.setValueAtTime(110, t0); x.frequency.exponentialRampToValueAtTime(880, t1);
+  x.connect(sg); x.start(t0); x.stop(t1 + .05);
+}
+function bell(t, f, peak) {
+  const g = AC.createGain(); g.connect(mbus); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + 2.2);
+  [[1, 1], [2.76, .3], [5.4, .12]].forEach(([m, a]) => { const x = AC.createOscillator(); x.frequency.value = f * m; const xg = AC.createGain(); xg.gain.value = a; x.connect(xg); xg.connect(g); x.start(t); x.stop(t + 2.3); });
+}
+function score(base) {
+  newBus();
+  const at = x => base + x;
+  const E = n => events.filter(e => e.name === n).map(e => e.t);
+  const cr = E('crunch'), tB = E('boing')[0], tF = E('finale')[0];
+  const a = .25, mid = (a + cr[0]) / 2, c0 = cr[0] - .15, cL = cr[cr.length - 1];
+  const CH = {
+    Dm: [73.42, 110, 146.83, 174.61, 220, 293.66],
+    Bb: [58.27, 116.54, 146.83, 174.61, 233.08, 293.66],
+    Gm: [49, 98, 146.83, 196, 233.08, 293.66],
+    Eb: [77.78, 116.54, 155.56, 196, 233.08, 311.13],
+    A7: [55, 110, 164.81, 196, 277.18, 329.63, 440],
+    D:  [73.42, 110, 146.83, 185, 220, 293.66, 369.99, 440, 587.33],
+  };
+  // building minor progression under the action
+  section(CH.Dm, at(a), at(mid), .3, .42, { att: .5 });
+  section(CH.Bb, at(mid), at(c0), .42, .52);
+  section(CH.Gm, at(c0), at(cL), .55, .62, { cut: 2200 });
+  section(CH.Eb, at(cL), at(tB), .66, .72, { cut: 2600, rel: .04 });
+  // ...silence for the boing, then a trembling dominant that swells into the payoff
+  section(CH.A7, at(tB + .3), at(tF), .15, .75, { att: .1, trem: 11, cut: 3000, rel: .06 });
+  // driving ostinato (eighth notes) that follows the bass
+  const root = x => x < mid ? 73.42 : x < c0 ? 58.27 : x < cL ? 49 : 77.78;
+  for (let x = a + .5, i = 0; x < tB - .05; x += .22, i++) {
+    const k = (x - a) / (tB - a), acc = i % 4 === 0 ? 1.45 : 1;
+    pluck(at(x), root(x) * (i % 2 ? 4 : 2), (.07 + .13 * k) * acc);
+  }
+  // timpani on the big beats
+  timp(at(a), 73.42, .7); timp(at(mid), 58.27, .7);
+  cr.forEach((c, i) => timp(at(c), 49, .5 + i * .1));
+  // timpani roll + riser into the finale
+  for (let x = tB + .35, i = 0; x < tF - .02; x += .065, i++) timp(at(x), 55 * (i % 2 ? 2 : 1), .06 + .5 * ((x - tB) / (tF - tB)) ** 2);
+  riser(at(tB + .3), at(tF));
+  // the payoff: D major, full brass + strings, crash, bells
+  section(CH.D, at(tF), at(tF + 3.2), 1.4, 1.1, { att: .04, brass: .35, cut: 5000, rel: 2.6 });
+  section(CH.D.map(f => f * 2), at(tF + .05), at(tF + 3.2), .5, .4, { att: .3, cut: 6000, rel: 2.6 });
+  timp(at(tF), 73.42, 1.4); timp(at(tF + .02), 36.71, 1.2);
+  cymbal(at(tF), .6, 3.5);
+  [587.33, 739.99, 880, 1174.66, 1479.98].forEach((f, i) => bell(at(tF + .3 + i * .1), f, .1));
+}
 function sfx(e) { if (!AC || !SFX[e.name]) return; try { SFX[e.name](e.arg); } catch (err) { console.warn(err); } }
 function stopAmb() {
   if (!AC) return;
   const t = AC.currentTime;
   ambNodes.forEach(n => { if (n.stop) { try { n.stop(t + .3); } catch (_) {} } else { try { n.gain.cancelScheduledValues(t); n.gain.setTargetAtTime(.0001, t, .08); } catch (_) {} } });
   ambNodes = [];
+  if (mbus) { mbus.gain.cancelScheduledValues(t); mbus.gain.setTargetAtTime(0, t, .06); mbus = null; }
 }
 
 // ---------- drawing ----------
