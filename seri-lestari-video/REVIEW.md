@@ -2,6 +2,12 @@
 
 **Output:** `out/seri-lestari-logo-baru.mp4`, 1080×1920, 30 fps, H.264 + AAC, 18.5 s.
 
+## Maroon update (30 Nov)
+
+- At the person's request, the new logo's black ground is now maroon **#5A1220**, saved as `assets/logo-baru-maroon.png` (lossless).
+- Every gold artwork pixel is kept exactly as supplied. Only the background changed, with anti-aliased edges re-blended onto maroon.
+- The film's black field (scene 4 ripple, scene 5's fourth strip and its hex label, the scene 6 end card, the page background) now uses #5A1220. The original `logo-baru.jpg` is kept in `assets/`.
+
 ## Inputs
 
 - **New logo:** `assets/logo-baru.jpg` (1280×905, gold on pure `#000000`). It is shown whole, never cropped or recoloured, at 1.07× and then 1.113× (uniform scale). Its black ground is the film's black field. The field and the image measure the same black (25,24,21 after grain), so no rectangle edge shows.
