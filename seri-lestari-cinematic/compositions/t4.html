@@ -1,0 +1,63 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Cormorant";
+      src: url("assets/fonts/Cormorant-Italic-VF.ttf") format("truetype");
+      font-weight: 300 700;
+      font-style: italic;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    #t4-rule {
+      position: absolute;
+      left: 0;
+      width: 1080px;
+      top: 1108px;
+      height: 4px;
+    }
+    #t4-text {
+      position: absolute;
+      left: 0;
+      width: 1080px;
+      top: 1130px;
+      text-align: center;
+      white-space: nowrap;
+      font-family: "Cormorant", serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 48px;
+      line-height: 60px;
+      color: #f3e6cf;
+      --ls: 0.04em;
+      --m: 600px;
+      letter-spacing: var(--ls);
+      padding-left: var(--ls);
+      text-shadow: 0 2px 22px rgba(10, 0, 4, 0.7);
+      -webkit-mask-image: linear-gradient(90deg, transparent calc(50% - var(--m)), #000 calc(50% - var(--m) + 80px), #000 calc(50% + var(--m) - 80px), transparent calc(50% + var(--m)));
+      mask-image: linear-gradient(90deg, transparent calc(50% - var(--m)), #000 calc(50% - var(--m) + 80px), #000 calc(50% + var(--m) - 80px), transparent calc(50% + var(--m)));
+    }
+  </style>
+  <div id="root" data-composition-id="t4" data-width="1080" data-height="1920">
+    <svg id="t4-rule" viewBox="0 0 1080 4" data-layout-ignore>
+      <path id="t4-line" d="M440 2 L 640 2" stroke="#D9B878" stroke-width="1" fill="none" />
+    </svg>
+    <div id="t4-text" data-layout-allow-overflow>Memperkenalkan identiti baharu kami.</div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const T0 = 12.4;
+      tl.fromTo("#t4-line", { scaleX: 0, svgOrigin: "540 2" }, { scaleX: 1, svgOrigin: "540 2", duration: 1.1, ease: "expo.out" }, 0.05);
+      // Resolves from the centre outward while the tracking closes.
+      tl.fromTo("#t4-text", { "--ls": "0.32em", "--m": "60px", opacity: 0, filter: "blur(8px)" }, { "--ls": "0.04em", "--m": "640px", opacity: 1, filter: "blur(0px)", duration: 1.5, ease: "expo.out" }, 0.12);
+      tl.to(["#t4-text", "#t4-rule"], { opacity: 0, filter: "blur(8px)", duration: 0.26, ease: "power2.in" }, 14.0 - T0);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["t4"] = tl;
+    })();
+  </script>
+</template>

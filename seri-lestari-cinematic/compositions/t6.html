@@ -1,0 +1,80 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Cormorant";
+      src: url("assets/fonts/Cormorant-VF.ttf") format("truetype");
+      font-weight: 300 700;
+      font-style: normal;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    #t6-frame,
+    #t6-div {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1920px;
+    }
+    .t6-line {
+      position: absolute;
+      left: 0;
+      width: 1080px;
+      text-align: center;
+      white-space: nowrap;
+      font-family: "Cormorant", serif;
+      --ls: 0.34em;
+      letter-spacing: var(--ls);
+      padding-left: var(--ls);
+    }
+    #t6-place {
+      top: 1088px;
+      font-weight: 500;
+      font-size: 34px;
+      line-height: 44px;
+      color: #ead3a4;
+    }
+    #t6-note {
+      top: 1152px;
+      font-weight: 500;
+      font-size: 28px;
+      line-height: 36px;
+      color: rgba(234, 211, 164, 0.92);
+    }
+  </style>
+  <div id="root" data-composition-id="t6" data-width="1080" data-height="1920">
+    <svg id="t6-frame" viewBox="0 0 1080 1920" data-layout-ignore>
+      <g fill="none" stroke="#D9B878" stroke-opacity="0.55" stroke-width="1" stroke-linecap="square">
+        <path class="t6-corner" d="M150 530 L 150 470 L 210 470" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <path class="t6-corner" d="M930 530 L 930 470 L 870 470" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <path class="t6-corner" d="M150 1180 L 150 1240 L 210 1240" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <path class="t6-corner" d="M930 1180 L 930 1240 L 870 1240" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+      </g>
+    </svg>
+    <svg id="t6-div" viewBox="0 0 1080 1920" data-layout-ignore>
+      <g stroke="#D9B878" stroke-width="1" fill="none">
+        <path class="t6-rule" d="M530 1060 L 420 1060" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <path class="t6-rule" d="M550 1060 L 660 1060" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <path id="t6-dia" d="M540 1053 L 547 1060 L 540 1067 L 533 1060 Z" opacity="0" />
+      </g>
+    </svg>
+    <div id="t6-place" class="t6-line">BATU PAHAT, MALAYSIA</div>
+    <div id="t6-note" class="t6-line">PENGUMUMAN RASMI · 2026</div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(".t6-corner", { attr: { "stroke-dashoffset": 1 } }, { attr: { "stroke-dashoffset": 0 }, duration: 1.3, ease: "power3.out", stagger: 0.08 }, 0.55);
+      tl.fromTo("#t6-dia", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.out" }, 0.4);
+      tl.fromTo(".t6-rule", { attr: { "stroke-dashoffset": 1 } }, { attr: { "stroke-dashoffset": 0 }, duration: 1.0, ease: "power3.out" }, 0.42);
+      tl.fromTo(".t6-line", { "--ls": "0.7em", opacity: 0, filter: "blur(8px)" }, { "--ls": "0.34em", opacity: 1, filter: "blur(0px)", duration: 1.6, ease: "expo.out", stagger: 0.12 }, 0.32);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["t6"] = tl;
+    })();
+  </script>
+</template>

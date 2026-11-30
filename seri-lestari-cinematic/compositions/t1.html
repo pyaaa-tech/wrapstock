@@ -1,0 +1,80 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Cormorant";
+      src: url("assets/fonts/Cormorant-VF.ttf") format("truetype");
+      font-weight: 300 700;
+      font-style: normal;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    #t1-orn {
+      position: absolute;
+      left: 0;
+      width: 1080px;
+      top: 712px;
+      height: 20px;
+    }
+    .t1-line {
+      position: absolute;
+      left: 0;
+      width: 1080px;
+      text-align: center;
+      white-space: nowrap;
+      font-family: "Cormorant", serif;
+      font-weight: 500;
+      font-size: 64px;
+      line-height: 80px;
+      --ls: 0.34em;
+      --m: 600px;
+      letter-spacing: var(--ls);
+      padding-left: var(--ls);
+      color: transparent;
+      background: linear-gradient(100deg, #a77b40 0%, #e6cf9f 28%, #fff4dc 44%, #e6cf9f 58%, #9c7440 100%);
+      background-size: 260% 100%;
+      background-position: 100% 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-mask-image: linear-gradient(90deg, transparent calc(50% - var(--m)), #000 calc(50% - var(--m) + 90px), #000 calc(50% + var(--m) - 90px), transparent calc(50% + var(--m)));
+      mask-image: linear-gradient(90deg, transparent calc(50% - var(--m)), #000 calc(50% - var(--m) + 90px), #000 calc(50% + var(--m) - 90px), transparent calc(50% + var(--m)));
+    }
+    #t1-a {
+      top: 760px;
+    }
+    #t1-b {
+      top: 852px;
+    }
+  </style>
+  <div id="root" data-composition-id="t1" data-width="1080" data-height="1920">
+    <svg id="t1-orn" viewBox="0 0 1080 20" data-layout-ignore>
+      <g stroke="#D9B878" stroke-width="1" fill="none">
+        <path class="t1-rule" d="M530 10 L 430 10" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <path class="t1-rule" d="M550 10 L 650 10" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <path id="t1-dia" d="M540 3 L 547 10 L 540 17 L 533 10 Z" opacity="0" />
+      </g>
+    </svg>
+    <div id="t1-a" class="t1-line" data-layout-allow-overflow>SEBUAH</div>
+    <div id="t1-b" class="t1-line" data-layout-allow-overflow>PERJALANAN.</div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // Frame 0 already holds a ghost of the title (thumbnail), then it resolves out of the light.
+      tl.fromTo(".t1-line", { "--ls": "0.62em", "--m": "600px", opacity: 0.55, filter: "blur(6px)" }, { "--ls": "0.34em", "--m": "700px", opacity: 1, filter: "blur(0px)", duration: 2.3, ease: "power3.out", stagger: 0.18 }, 0);
+      // The gold sheen in the letters rides with the light crossing the frame.
+      tl.fromTo(".t1-line", { backgroundPosition: "100% 0%" }, { backgroundPosition: "0% 0%", duration: 2.7, ease: "power2.inOut" }, 0.05);
+      tl.fromTo("#t1-dia", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.out" }, 0.55);
+      tl.fromTo(".t1-rule", { attr: { "stroke-dashoffset": 1 } }, { attr: { "stroke-dashoffset": 0 }, duration: 1.2, ease: "power2.inOut" }, 0.6);
+      // Leaves into the light just before the cut (beat 3.035).
+      tl.to(".t1-line", { "--ls": "0.46em", opacity: 0, filter: "blur(12px)", duration: 0.32, ease: "power2.in", stagger: 0.05 }, 2.66);
+      tl.to("#t1-orn", { opacity: 0, duration: 0.25, ease: "power1.in" }, 2.7);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["t1"] = tl;
+    })();
+  </script>
+</template>

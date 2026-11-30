@@ -1,0 +1,60 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Cormorant";
+      src: url("assets/fonts/Cormorant-Italic-VF.ttf") format("truetype");
+      font-weight: 300 700;
+      font-style: italic;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    #t3-text {
+      position: absolute;
+      left: 140px;
+      width: 800px;
+      top: 1262px;
+      text-align: center;
+      font-family: "Cormorant", serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 66px;
+      line-height: 80px;
+      color: #f3e6cf;
+      text-shadow: 0 2px 26px rgba(10, 0, 4, 0.7);
+    }
+    .t3-m {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+      padding: 0 0.08em 0.12em 0.02em;
+    }
+    .t3-w {
+      display: inline-block;
+    }
+  </style>
+  <div id="root" data-composition-id="t3" data-width="1080" data-height="1920">
+    <div id="t3-text">
+      <span class="t3-m"><span class="t3-w">Setiap</span></span>
+      <span class="t3-m"><span class="t3-w">perjalanan</span></span><br />
+      <span class="t3-m"><span class="t3-w">membawa</span></span>
+      <span class="t3-m"><span class="t3-w">perubahan.</span></span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const T0 = 6.9;
+      // Words rise out of their own baselines on the beat (7.415).
+      tl.fromTo(".t3-w", { yPercent: 115, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.15, ease: "power3.out", stagger: 0.11 }, 7.415 - T0);
+      // Leave upward as the particles start to gather (9.8).
+      tl.to(".t3-w", { yPercent: -40, opacity: 0, filter: "blur(6px)", duration: 0.36, ease: "power2.in", stagger: 0.04 }, 9.8 - T0);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["t3"] = tl;
+    })();
+  </script>
+</template>

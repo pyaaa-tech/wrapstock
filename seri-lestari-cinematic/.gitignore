@@ -1,0 +1,6 @@
+.hyperframes/
+.media/
+renders/
+out/work-*/
+out/.*transaction*/
+out/seri-lestari-cinematic.mp4

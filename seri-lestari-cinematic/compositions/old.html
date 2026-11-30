@@ -1,0 +1,180 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Cormorant";
+      src: url("assets/fonts/Cormorant-Italic-VF.ttf") format("truetype");
+      font-weight: 300 700;
+      font-style: italic;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    /* Card 600 × 700 at (240, 470); centre (540, 820). The old logo sits at (300, 530), 480 × 480. */
+    #old-hold {
+      position: absolute;
+      left: 240px;
+      top: 470px;
+      width: 600px;
+      height: 700px;
+    }
+    #old-card {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, #f7f0e3 0%, #efe4d1 55%, #e6d8bf 100%);
+      box-shadow:
+        0 50px 90px rgba(10, 0, 4, 0.55),
+        0 12px 24px rgba(10, 0, 4, 0.35);
+    }
+    #old-paper {
+      position: absolute;
+      inset: 0;
+      mix-blend-mode: multiply;
+      opacity: 0.5;
+    }
+    #old-lines {
+      position: absolute;
+      inset: 0;
+    }
+    #old-plate {
+      position: absolute;
+      left: 60px;
+      top: 60px;
+      width: 480px;
+      height: 480px;
+      box-shadow: 0 0 0 1px rgba(160, 124, 69, 0.45);
+    }
+    #old-plate img {
+      display: block;
+      width: 480px;
+      height: 480px;
+    }
+    #old-glare {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      mix-blend-mode: screen;
+    }
+    #old-glare-band {
+      position: absolute;
+      top: -20%;
+      left: -60%;
+      width: 220%;
+      height: 140%;
+      background: linear-gradient(
+        112deg,
+        transparent 38%,
+        rgba(255, 250, 236, 0.32) 47%,
+        rgba(255, 250, 236, 0.08) 53%,
+        transparent 62%
+      );
+    }
+    #old-cap {
+      position: absolute;
+      left: 140px;
+      width: 800px;
+      top: 1226px;
+      text-align: center;
+      font-family: "Cormorant", serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 60px;
+      line-height: 1.15;
+      color: #f6eedf;
+      letter-spacing: 0.01em;
+      text-shadow: 0 2px 24px rgba(10, 0, 4, 0.6);
+    }
+    .old-w {
+      display: inline-block;
+    }
+  </style>
+  <div id="root" data-composition-id="old" data-width="1080" data-height="1920">
+    <div id="old-hold">
+      <div id="old-card">
+        <svg id="old-paper" viewBox="0 0 600 700" data-layout-ignore>
+          <filter id="old-paper-f">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85 0.6" numOctaves="3" seed="21" />
+            <feColorMatrix type="matrix" values="0 0 0 0 0.62  0 0 0 0 0.52  0 0 0 0 0.38  0 0 0 -1.1 0.7" />
+          </filter>
+          <rect width="600" height="700" filter="url(#old-paper-f)" />
+        </svg>
+        <svg id="old-lines" viewBox="0 0 600 700" data-layout-ignore>
+          <g fill="none" stroke="#A07C45" stroke-linecap="round">
+            <rect class="old-draw" x="18" y="18" width="564" height="664" stroke-width="1.6" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+            <rect class="old-draw" x="27" y="27" width="546" height="646" stroke-width="0.8" stroke-opacity="0.7" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+            <!-- corner flourishes -->
+            <g class="old-corner" opacity="0">
+              <path d="M36 78 C 36 54, 54 36, 78 36 M44 60 C 50 50, 50 50, 60 44" stroke-width="1.2" />
+              <path d="M564 78 C 564 54, 546 36, 522 36 M556 60 C 550 50, 550 50, 540 44" stroke-width="1.2" />
+              <path d="M36 622 C 36 646, 54 664, 78 664 M44 640 C 50 650, 50 650, 60 656" stroke-width="1.2" />
+              <path d="M564 622 C 564 646, 546 664, 522 664 M556 640 C 550 650, 550 650, 540 656" stroke-width="1.2" />
+            </g>
+            <!-- divider under the plate -->
+            <path class="old-draw" d="M150 610 L 284 610 M316 610 L 450 610" stroke-width="1" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+            <path class="old-corner" d="M300 600 L 310 610 L 300 620 L 290 610 Z" stroke-width="1" opacity="0" />
+          </g>
+        </svg>
+        <div id="old-plate">
+          <img src="assets/logo-lama.png" alt="Logo lama Seri Lestari" />
+        </div>
+        <div id="old-glare" data-layout-ignore><div id="old-glare-band"></div></div>
+      </div>
+    </div>
+
+    <div id="old-cap">
+      <span class="old-w">Terima</span> <span class="old-w">kasih,</span>
+      <span class="old-w">wajah</span> <span class="old-w">lama.</span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const T0 = 3.035; // this scene's start on the film clock
+
+      // The card arrives out of depth, tilting up into place like an archive piece set on display.
+      tl.fromTo(
+        "#old-card",
+        { opacity: 0, rotationX: 26, z: -620, y: 90, filter: "blur(16px)", transformPerspective: 1500 },
+        { opacity: 1, rotationX: 0, z: 0, y: 0, filter: "blur(0px)", transformPerspective: 1500, duration: 2.0, ease: "expo.out" },
+        0,
+      );
+      tl.fromTo(".old-draw", { attr: { "stroke-dashoffset": 1 } }, { attr: { "stroke-dashoffset": 0 }, duration: 1.5, ease: "power2.inOut", stagger: 0.12 }, 0.25);
+      tl.fromTo(".old-corner", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power1.out" }, 1.1);
+      // The old logo opens inside its plate like a display case.
+      tl.fromTo("#old-plate", { clipPath: "inset(50% 0% 50% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.3, ease: "power3.out" }, 0.55);
+      // Glass reflection travels across the card.
+      tl.fromTo("#old-glare-band", { xPercent: -30 }, { xPercent: 45, duration: 1.6, ease: "power2.inOut" }, 1.35);
+      // Slow settle (particle start points account for this 1.015 scale).
+      tl.fromTo("#old-hold", { scale: 1 }, { scale: 1.015, duration: 1.05, ease: "sine.inOut" }, 1.9);
+
+      // Thank-you line.
+      gsap.utils.toArray("#old-cap .old-w").forEach((w, i) => {
+        tl.fromTo(w, { opacity: 0, y: 26, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 1.1, ease: "power3.out" }, 0.95 + i * 0.09);
+      });
+      tl.to("#old-cap .old-w", { opacity: 0, y: -14, filter: "blur(8px)", duration: 0.28, ease: "power2.in", stagger: 0.035 }, 2.55);
+
+      // The light blade (drawn in fx) sweeps left → right; the card is consumed behind it.
+      const bladeX = (t) => {
+        const p = Math.min(1, Math.max(0, (t - 6.05) / 0.9));
+        const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        return 180 + (900 - 180) * e;
+      };
+      const card = document.querySelector("#old-card");
+      const proxy = { t: 0 };
+      const clip = () => {
+        const t = T0 + proxy.t;
+        if (t < 6.05) {
+          card.style.clipPath = "";
+          return;
+        }
+        const local = (bladeX(t) - 540) / 1.015 + 300;
+        card.style.clipPath = "inset(-120px -120px -120px " + local.toFixed(1) + "px)";
+      };
+      tl.fromTo(proxy, { t: 0 }, { t: 4.165, duration: 4.165, ease: "none", onUpdate: clip }, 0);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["old"] = tl;
+    })();
+  </script>
+</template>

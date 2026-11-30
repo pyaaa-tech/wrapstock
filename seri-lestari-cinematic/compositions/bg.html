@@ -1,0 +1,175 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #12020a;
+    }
+    /* The camera holds a silk plate larger than the frame (80 px / 140 px margin each side). */
+    #bg-cam {
+      position: absolute;
+      left: -80px;
+      top: -140px;
+      width: 1240px;
+      height: 2200px;
+    }
+    #bg-base,
+    #bg-lit {
+      position: absolute;
+      inset: 0;
+      width: 1240px;
+      height: 2200px;
+    }
+    #bg-base {
+      background: url("assets/silk-base.jpg") 0 0 / 1240px 2200px no-repeat;
+    }
+    /* Gold-lit silk shows only where the light falls: a soft elliptical mask that the timeline moves. */
+    #bg-lit {
+      --lx: 18%;
+      --ly: 22%;
+      --lr: 420px;
+      background: url("assets/silk-lit.jpg") 0 0 / 1240px 2200px no-repeat;
+      -webkit-mask-image: radial-gradient(
+        var(--lr) calc(var(--lr) * 1.25) at var(--lx) var(--ly),
+        #000 0%,
+        rgba(0, 0, 0, 0.62) 38%,
+        rgba(0, 0, 0, 0.18) 66%,
+        transparent 100%
+      );
+      mask-image: radial-gradient(
+        var(--lr) calc(var(--lr) * 1.25) at var(--lx) var(--ly),
+        #000 0%,
+        rgba(0, 0, 0, 0.62) 38%,
+        rgba(0, 0, 0, 0.18) 66%,
+        transparent 100%
+      );
+    }
+    /* Volumetric air: warm glow in front of the silk, at the light. */
+    #bg-air {
+      position: absolute;
+      inset: 0;
+      --gx: 18%;
+      --gy: 22%;
+      background: radial-gradient(
+        520px 520px at var(--gx) var(--gy),
+        rgba(255, 210, 140, 0.2),
+        rgba(232, 160, 90, 0.07) 45%,
+        transparent 75%
+      );
+      mix-blend-mode: screen;
+    }
+    .bg-rays {
+      position: absolute;
+      left: -540px;
+      top: -540px;
+      width: 2160px;
+      height: 3000px;
+      mix-blend-mode: screen;
+      filter: blur(16px);
+      opacity: 0;
+    }
+    #bg-rays1 {
+      transform-origin: 30% 22%;
+      background: repeating-conic-gradient(
+        from 95deg at 30% 22%,
+        rgba(255, 222, 168, 0) 0deg,
+        rgba(255, 222, 168, 0.16) 1.4deg,
+        rgba(255, 222, 168, 0) 3.4deg,
+        rgba(255, 222, 168, 0) 6.2deg
+      );
+      -webkit-mask-image: radial-gradient(1100px 1300px at 30% 22%, #000 0%, transparent 75%);
+      mask-image: radial-gradient(1100px 1300px at 30% 22%, #000 0%, transparent 75%);
+    }
+    #bg-rays2 {
+      transform-origin: 50% 46.67%;
+      background: repeating-conic-gradient(
+        from 0deg at 50% 46.67%,
+        rgba(255, 224, 170, 0) 0deg,
+        rgba(255, 224, 170, 0.14) 1.6deg,
+        rgba(255, 224, 170, 0) 3.8deg,
+        rgba(255, 224, 170, 0) 7.5deg
+      );
+      -webkit-mask-image: radial-gradient(900px 900px at 50% 46.67%, #000 8%, transparent 70%);
+      mask-image: radial-gradient(900px 900px at 50% 46.67%, #000 8%, transparent 70%);
+    }
+    #bg-vig {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        120% 85% at 50% 45%,
+        transparent 40%,
+        rgba(10, 0, 4, 0.55) 78%,
+        rgba(6, 0, 2, 0.85) 100%
+      );
+    }
+  </style>
+  <div id="root" data-composition-id="bg" data-width="1080" data-height="1920">
+    <div id="bg-cam" data-layout-ignore data-layout-allow-overflow>
+      <div id="bg-base"></div>
+      <div id="bg-lit"></div>
+    </div>
+    <div id="bg-air" data-layout-ignore></div>
+    <div id="bg-rays1" class="bg-rays" data-layout-ignore data-layout-allow-overflow></div>
+    <div id="bg-rays2" class="bg-rays" data-layout-ignore data-layout-allow-overflow></div>
+    <div id="bg-vig" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const HIT = 12.025;
+      // Frame coordinates → silk-plate percentages (plate is offset −80, −140 and 1240 × 2200).
+      const px = (x) => ((x + 80) / 1240) * 100 + "%";
+      const py = (y) => ((y + 140) / 2200) * 100 + "%";
+      const fx = (x) => (x / 1080) * 100 + "%";
+      const fy = (y) => (y / 1920) * 100 + "%";
+      const light = (t, x, y, r, op, dur, ease) => {
+        tl.to("#bg-lit", { "--lx": px(x), "--ly": py(y), "--lr": r + "px", opacity: op, duration: dur, ease }, t);
+        tl.to("#bg-air", { "--gx": fx(x), "--gy": fy(y), opacity: Math.min(1, op * 1.1), duration: dur, ease }, t);
+      };
+
+      // Start: the light is already entering on the left (frame 0 is the thumbnail).
+      tl.set("#bg-lit", { "--lx": px(330), "--ly": py(470), "--lr": "520px", opacity: 0.8 }, 0);
+      tl.set("#bg-air", { "--gx": fx(330), "--gy": fy(470), opacity: 0.8 }, 0);
+
+      // 1 · Teaser: the light travels across the silk and reveals the damask.
+      light(0.05, 1120, 1120, 600, 0.95, 2.75, "power2.inOut");
+      // 2 · Old identity: a top spotlight over the framed card.
+      light(2.85, 540, 560, 640, 0.62, 1.1, "power2.inOut");
+      // 3 · Transformation: follows the light blade, then pools at the centre.
+      light(5.95, 860, 860, 640, 0.7, 1.0, "power2.inOut");
+      light(7.1, 540, 860, 720, 0.5, 1.6, "power2.inOut");
+      // Anticipation: the world darkens before the reveal.
+      light(10.0, 540, 860, 460, 0.22, 1.9, "power2.in");
+      // 4 · Hit: full light, then settles.
+      tl.set("#bg-lit", { "--lr": "980px", opacity: 1 }, HIT);
+      tl.set("#bg-air", { opacity: 1 }, HIT);
+      light(HIT + 0.02, 540, 640, 720, 0.42, 1.6, "expo.out");
+      // 5 · Statement: warm light rises from below.
+      light(14.275, 540, 1380, 820, 0.5, 1.3, "power2.inOut");
+      // 6 · End card: light returns behind the logo.
+      light(17.265, 540, 600, 780, 0.45, 1.3, "power2.inOut");
+
+      // Camera: slow drifts and one push-in before the hit.
+      tl.fromTo("#bg-cam", { scale: 1.1, x: 0, y: 0, rotation: -1.2 }, { scale: 1.04, x: -30, rotation: 0, duration: 3.0, ease: "power1.inOut" }, 0);
+      tl.to("#bg-cam", { scale: 1.0, y: 40, duration: 3.0, ease: "sine.inOut" }, 3.0);
+      tl.to("#bg-cam", { rotation: 1.4, x: 20, duration: 4.4, ease: "sine.inOut" }, 6.0);
+      tl.to("#bg-cam", { scale: 1.07, duration: 1.58, ease: "power2.in" }, 10.445);
+      tl.to("#bg-cam", { scale: 1.0, rotation: 0, duration: 1.4, ease: "expo.out" }, HIT);
+      tl.to("#bg-cam", { y: -50, duration: 2.6, ease: "sine.inOut" }, 14.275);
+      tl.to("#bg-cam", { scale: 1.05, y: -20, duration: 2.73, ease: "sine.inOut" }, 17.265);
+
+      // God rays: diagonal in the teaser, radiating from the logo after the hit.
+      tl.fromTo("#bg-rays1", { opacity: 0, rotation: -4 }, { opacity: 0.55, rotation: 0, duration: 1.4, ease: "sine.out" }, 0.1);
+      tl.to("#bg-rays1", { opacity: 0, rotation: 3, duration: 1.0, ease: "sine.in" }, 2.3);
+      tl.fromTo("#bg-rays2", { opacity: 0 }, { opacity: 0.7, duration: 0.6, ease: "expo.out" }, HIT);
+      tl.to("#bg-rays2", { opacity: 0.32, duration: 1.6, ease: "sine.out" }, HIT + 0.6);
+      tl.fromTo("#bg-rays2", { rotation: 0 }, { rotation: 10, duration: 20 - HIT, ease: "none" }, HIT);
+      tl.to("#bg-rays2", { opacity: 0.12, duration: 1.0, ease: "sine.inOut" }, 14.275);
+      tl.to("#bg-rays2", { opacity: 0.3, duration: 1.2, ease: "sine.inOut" }, 17.265);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["bg"] = tl;
+    })();
+  </script>
+</template>

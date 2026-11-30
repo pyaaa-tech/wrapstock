@@ -1,0 +1,293 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    #fx-canvas {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1920px;
+      mix-blend-mode: screen;
+    }
+    .fx-ana {
+      position: absolute;
+      left: -260px;
+      width: 1600px;
+      height: 60px;
+      mix-blend-mode: screen;
+      opacity: 0;
+    }
+    .fx-ana::before,
+    .fx-ana::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+    }
+    .fx-ana::before {
+      height: 3px;
+      margin-top: -1.5px;
+      background: linear-gradient(90deg, transparent 4%, rgba(255, 228, 184, 0.75) 50%, transparent 96%);
+      filter: blur(0.6px);
+    }
+    .fx-ana::after {
+      height: 46px;
+      margin-top: -23px;
+      background: linear-gradient(90deg, transparent 15%, rgba(255, 206, 140, 0.22) 50%, transparent 85%);
+      filter: blur(14px);
+    }
+    #fx-bloom {
+      position: absolute;
+      left: 40px;
+      top: 360px;
+      width: 1000px;
+      height: 1000px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(255, 246, 228, 0.95) 0%,
+        rgba(255, 220, 160, 0.55) 18%,
+        rgba(232, 160, 96, 0.18) 42%,
+        transparent 68%
+      );
+      mix-blend-mode: screen;
+      opacity: 0;
+    }
+    #fx-ring {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1920px;
+    }
+    #fx-flash {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 206, 140, 1);
+      mix-blend-mode: screen;
+      opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="fx" data-width="1080" data-height="1920">
+    <canvas id="fx-canvas" width="1080" height="1920" data-layout-ignore></canvas>
+    <div id="fx-ana1" class="fx-ana" data-layout-ignore data-layout-allow-overflow></div>
+    <div id="fx-ana2" class="fx-ana" data-layout-ignore data-layout-allow-overflow></div>
+    <div id="fx-ana3" class="fx-ana" data-layout-ignore data-layout-allow-overflow></div>
+    <div id="fx-bloom" data-layout-ignore></div>
+    <svg id="fx-ring" viewBox="0 0 1080 1920" data-layout-ignore>
+      <circle id="fx-ring-c" cx="540" cy="860" r="120" fill="none" stroke="#F3DDB0" stroke-width="2" opacity="0" />
+    </svg>
+    <div id="fx-flash" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      const HIT = 12.025;
+      const CX = 540, CY = 860, TILT = 0.42;
+      const D = window.__SL_PARTICLES;
+      const N = D.s.length / 2;
+
+      const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+      const smooth = (x) => x * x * (3 - 2 * x);
+      const lerp = (a, b, k) => a + (b - a) * k;
+      const mulberry = (a) => () => {
+        a |= 0; a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+
+      // Light blade (same curve the old card is clipped by).
+      const bladeX = (t) => {
+        const p = clamp((t - 6.05) / 0.9, 0, 1);
+        const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        return 180 + (900 - 180) * e;
+      };
+
+      // ---- particles: start on the old card, orbit, converge onto the new logo ----
+      const P = [];
+      for (let i = 0; i < N; i++) {
+        const s = (k) => D.seed[i * 4 + k];
+        // starts were sampled at scale 1; the card is held at 1.015 about (540, 820)
+        const sx = 540 + (D.s[i * 2] - 540) * 1.015;
+        const sy = 820 + (D.s[i * 2 + 1] - 820) * 1.015;
+        // release: the moment the blade passes this x
+        let lo = 6.05, hi = 6.95;
+        for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; if (bladeX(m) < sx) lo = m; else hi = m; }
+        P.push({
+          sx, sy, r: hi,
+          tx: D.t[i * 2], ty: D.t[i * 2 + 1],
+          sc: [D.sc[i * 3], D.sc[i * 3 + 1], D.sc[i * 3 + 2]],
+          tc: [D.tc[i * 3], D.tc[i * 3 + 1], D.tc[i * 3 + 2]],
+          R: 170 + s(0) * 360,
+          th0: Math.atan2((sy - CY) / TILT, sx - CX),
+          w: 0.42 + 0.35 * s(1),
+          s1: s(1), s2: s(2), s3: s(3),
+          size: 1.1 + s(2) * 1.9,
+          glow: s(3) > 0.8,
+          ember: s(0) > 0.8,
+        });
+      }
+
+      const orbit = (p, t) => {
+        const u = clamp((t - 10.445) / 1.58, 0, 1);
+        const R = p.R * (1 - 0.55 * u * u) * (1 + 0.04 * Math.sin(t * 1.3 + p.s2 * 6.28));
+        const th = p.th0 + p.w * (t - 6.05);
+        return [CX + R * Math.cos(th), CY + R * Math.sin(th) * TILT + Math.sin(t * 0.8 + p.s3 * 6.28) * 12, Math.sin(th)];
+      };
+      const pos = (p, t) => {
+        const age = t - p.r;
+        const k = smooth(clamp(age / 1.8, 0, 1));
+        const o = orbit(p, t);
+        let x = lerp(p.sx + 70 * (0.4 + p.s2) * age, o[0], k);
+        let y = lerp(p.sy - 46 * (0.3 + p.s3) * age, o[1], k);
+        let z = o[2] * k;
+        if (t >= 10.445) {
+          const u = clamp((t - 10.445) / 1.58, 0, 1);
+          const e = u * u * u;
+          x = lerp(x, p.tx, e); y = lerp(y, p.ty, e); z *= 1 - e;
+        }
+        if (t >= HIT && p.ember) {
+          const e2 = 1 - Math.pow(1 - clamp((t - HIT) / 1.6, 0, 1), 3);
+          x = p.tx + (p.tx - CX) * 0.22 * e2;
+          y = p.ty + (p.ty - CY) * 0.22 * e2 - 50 * e2;
+        } else if (t >= HIT) {
+          x = p.tx; y = p.ty;
+        }
+        return [x, y, z];
+      };
+
+      // ---- dust motes: out-of-focus gold in the air, the whole film ----
+      const rnd = mulberry(7);
+      const motes = [];
+      for (let i = 0; i < 34; i++) {
+        const d = 0.25 + rnd() * 0.75;
+        motes.push({ x: rnd() * 1080, y: rnd() * 2100, d, ph: rnd() * 6.28, r: 10 + (1 - d) * 46, a: 0.03 + rnd() * 0.06 });
+      }
+
+      // ---- sprite ----
+      const sprite = document.createElement("canvas");
+      sprite.width = sprite.height = 128;
+      {
+        const g = sprite.getContext("2d");
+        const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+        gr.addColorStop(0, "rgba(255,244,222,1)");
+        gr.addColorStop(0.22, "rgba(255,214,150,0.55)");
+        gr.addColorStop(0.55, "rgba(232,168,100,0.12)");
+        gr.addColorStop(1, "rgba(232,168,100,0)");
+        g.fillStyle = gr;
+        g.fillRect(0, 0, 128, 128);
+      }
+
+      const cv = document.querySelector("#fx-canvas");
+      const ctx = cv.getContext("2d");
+
+      const draw = (t) => {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalCompositeOperation = "source-over";
+        ctx.clearRect(0, 0, 1080, 1920);
+        ctx.globalCompositeOperation = "lighter";
+
+        // dust motes
+        const moteEnv = t < 3 ? 0.55 + 0.15 * t : 1;
+        for (const m of motes) {
+          const x = m.x + Math.sin(t * 0.21 * m.d + m.ph) * 46 * m.d + t * 7 * m.d;
+          let y = (m.y - t * 18 * m.d) % 2100;
+          if (y < -100) y += 2100;
+          ctx.globalAlpha = m.a * moteEnv;
+          ctx.drawImage(sprite, x - m.r, y - 100 - m.r, m.r * 2, m.r * 2);
+        }
+
+        // light blade
+        if (t > 6.0 && t < 7.05) {
+          const p = (t - 6.0) / 1.05;
+          const env = Math.sin(Math.PI * p);
+          const bx = bladeX(t);
+          const g = ctx.createLinearGradient(0, 0, 0, 1920);
+          g.addColorStop(0, "rgba(255,226,180,0)");
+          g.addColorStop(0.42, "rgba(255,236,206,1)");
+          g.addColorStop(0.58, "rgba(255,236,206,1)");
+          g.addColorStop(1, "rgba(255,226,180,0)");
+          ctx.fillStyle = g;
+          [[240, 0.08], [90, 0.16], [26, 0.3], [4, 0.95]].forEach(([w, a]) => {
+            ctx.globalAlpha = a * env;
+            ctx.fillRect(bx - w / 2, 0, w, 1920);
+          });
+          ctx.globalAlpha = 0.5 * env;
+          ctx.drawImage(sprite, bx - 160, 820 - 26, 320, 52);
+        }
+
+        // anticipation core
+        if (t > 9.4 && t < HIT + 0.2) {
+          const u = clamp((t - 9.4) / (HIT - 9.4), 0, 1);
+          const r = 60 + 220 * u * u;
+          ctx.globalAlpha = 0.6 * u * u * (t > HIT ? 1 - (t - HIT) / 0.2 : 1);
+          ctx.drawImage(sprite, CX - r, CY - r, r * 2, r * 2);
+        }
+
+        // particles
+        if (t >= 6.05 && t < HIT + 1.7) {
+          ctx.lineCap = "round";
+          for (const p of P) {
+            if (t < p.r) continue;
+            const age = t - p.r;
+            const a0 = pos(p, Math.max(p.r, t - 0.022));
+            const a1 = pos(p, t);
+            let alpha = (0.55 + 0.45 * p.s3) * (0.78 + 0.22 * Math.sin(t * (4 + 5 * p.s1) + p.s2 * 6.28));
+            alpha *= 0.62 + 0.38 * (a1[2] + 1) / 2;
+            alpha *= smooth(clamp(age / 0.25, 0, 1));
+            if (t >= HIT) alpha *= p.ember ? 1 - clamp((t - HIT) / 1.6, 0, 1) : 1 - clamp((t - HIT) / 0.45, 0, 1);
+            if (alpha <= 0.002) continue;
+            const kc = smooth(clamp(age / 1.5, 0, 1));
+            const r = lerp(p.sc[0], p.tc[0], kc) | 0, g = lerp(p.sc[1], p.tc[1], kc) | 0, b = lerp(p.sc[2], p.tc[2], kc) | 0;
+            const sz = p.size * (0.8 + 0.4 * (a1[2] + 1) / 2);
+            ctx.globalAlpha = alpha;
+            ctx.strokeStyle = "rgb(" + r + "," + g + "," + b + ")";
+            ctx.lineWidth = sz;
+            ctx.beginPath();
+            ctx.moveTo(a0[0], a0[1]);
+            ctx.lineTo(a1[0] + 0.01, a1[1]);
+            ctx.stroke();
+            if (p.glow) {
+              ctx.globalAlpha = alpha * 0.4;
+              const gs = 10 + sz * 4;
+              ctx.drawImage(sprite, a1[0] - gs, a1[1] - gs, gs * 2, gs * 2);
+            }
+          }
+        }
+        ctx.globalAlpha = 1;
+      };
+
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      tl.fromTo(clock, { t: 0 }, { t: 20, duration: 20, ease: "none", onUpdate: () => draw(clock.t) }, 0);
+
+      // Teaser: an anamorphic streak rides with the light across the frame.
+      tl.fromTo("#fx-ana1", { x: 330 - 540, y: 470 - 30, opacity: 0.45 }, { x: 1120 - 540, y: 1120 - 30, duration: 2.75, ease: "power2.inOut" }, 0.05);
+      tl.to("#fx-ana1", { opacity: 0.85, duration: 1.0, ease: "sine.inOut" }, 0.2);
+      tl.to("#fx-ana1", { opacity: 0, duration: 0.9, ease: "sine.in" }, 1.9);
+
+      // The hit: bloom, anamorphic flare, shockwave ring, exposure lift.
+      tl.fromTo("#fx-bloom", { opacity: 0, scale: 0.15 }, { opacity: 1, scale: 0.5, duration: 0.12, ease: "power2.out" }, HIT - 0.04);
+      tl.to("#fx-bloom", { opacity: 0, scale: 1.7, duration: 1.2, ease: "expo.out" }, HIT + 0.08);
+      tl.fromTo("#fx-ana2", { y: 860 - 30, scaleX: 0.05, opacity: 1 }, { scaleX: 1.35, duration: 0.9, ease: "power3.out" }, HIT - 0.02);
+      tl.to("#fx-ana2", { opacity: 0, duration: 1.1, ease: "power2.in" }, HIT + 0.1);
+      tl.fromTo("#fx-ring-c", { attr: { r: 110, "stroke-width": 2.5 }, opacity: 0.9 }, { attr: { r: 980, "stroke-width": 0.5 }, opacity: 0, duration: 1.5, ease: "expo.out", immediateRender: false }, HIT);
+      tl.fromTo("#fx-flash", { opacity: 0 }, { opacity: 0.16, duration: 0.05, ease: "none", immediateRender: false }, HIT - 0.03);
+      tl.to("#fx-flash", { opacity: 0, duration: 0.38, ease: "power2.out" }, HIT + 0.03);
+
+      // End card: a last streak crosses with the logo's light sweep (beat 18.025).
+      tl.fromTo("#fx-ana3", { x: -700, y: 800 - 30, opacity: 0 }, { x: 700, duration: 1.2, ease: "power2.inOut", immediateRender: false }, 17.9);
+      tl.to("#fx-ana3", { opacity: 0.55, duration: 0.5, ease: "sine.out" }, 17.9);
+      tl.to("#fx-ana3", { opacity: 0, duration: 0.6, ease: "sine.in" }, 18.5);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["fx"] = tl;
+    })();
+  </script>
+</template>

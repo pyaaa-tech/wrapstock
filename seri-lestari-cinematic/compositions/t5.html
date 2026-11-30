@@ -1,0 +1,82 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Cormorant";
+      src: url("assets/fonts/Cormorant-Italic-VF.ttf") format("truetype");
+      font-weight: 300 700;
+      font-style: italic;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    #t5-div {
+      position: absolute;
+      left: 0;
+      top: 742px;
+      width: 1080px;
+      height: 24px;
+    }
+    .t5-line {
+      position: absolute;
+      left: 0;
+      width: 1080px;
+      text-align: center;
+      white-space: nowrap;
+      font-family: "Cormorant", serif;
+      font-style: italic;
+      --w: -20%;
+      -webkit-mask-image: linear-gradient(90deg, #000 var(--w), transparent calc(var(--w) + 18%));
+      mask-image: linear-gradient(90deg, #000 var(--w), transparent calc(var(--w) + 18%));
+    }
+    #t5-a {
+      top: 790px;
+      font-weight: 400;
+      font-size: 116px;
+      line-height: 140px;
+      color: transparent;
+      background: linear-gradient(100deg, #a77b40 0%, #e6cf9f 30%, #fff4dc 45%, #e6cf9f 60%, #9c7440 100%);
+      background-size: 260% 100%;
+      background-position: 100% 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    #t5-b {
+      top: 950px;
+      font-weight: 400;
+      font-size: 64px;
+      line-height: 80px;
+      color: #f3e6cf;
+    }
+  </style>
+  <div id="root" data-composition-id="t5" data-width="1080" data-height="1920">
+    <svg id="t5-div" viewBox="0 0 1080 24" data-layout-ignore>
+      <g stroke="#D9B878" stroke-width="1" fill="none">
+        <path class="t5-rule" d="M528 12 L 380 12" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <path class="t5-rule" d="M552 12 L 700 12" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <path id="t5-dia" d="M540 4 L 548 12 L 540 20 L 532 12 Z" opacity="0" />
+      </g>
+    </svg>
+    <div id="t5-a" class="t5-line">Wajah baharu.</div>
+    <div id="t5-b" class="t5-line">Sentuhan yang sama.</div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const T0 = 14.275;
+      const at = (t) => t - T0;
+      tl.fromTo("#t5-dia", { opacity: 0, scale: 0.4, svgOrigin: "540 12" }, { opacity: 1, scale: 1, svgOrigin: "540 12", duration: 0.7, ease: "expo.out" }, 0.3);
+      tl.fromTo(".t5-rule", { attr: { "stroke-dashoffset": 1 } }, { attr: { "stroke-dashoffset": 0 }, duration: 1.1, ease: "power3.out" }, 0.35);
+      // Soft light-wipes, left → right, with a slight drift.
+      tl.fromTo("#t5-a", { "--w": "-20%", x: -26 }, { "--w": "105%", x: 0, duration: 1.4, ease: "power2.out" }, at(14.68));
+      tl.fromTo("#t5-a", { backgroundPosition: "100% 0%" }, { backgroundPosition: "0% 0%", duration: 2.0, ease: "power2.inOut" }, at(14.9));
+      tl.fromTo("#t5-b", { "--w": "-20%", x: -18 }, { "--w": "105%", x: 0, duration: 1.3, ease: "power2.out" }, at(15.38));
+      tl.to(["#t5-a", "#t5-b", "#t5-div"], { opacity: 0, filter: "blur(10px)", duration: 0.28, ease: "power2.in", stagger: 0.04 }, at(16.95));
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["t5"] = tl;
+    })();
+  </script>
+</template>
