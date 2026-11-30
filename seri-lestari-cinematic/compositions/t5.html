@@ -1,10 +1,16 @@
 <template>
   <style>
     @font-face {
-      font-family: "Cormorant";
-      src: url("assets/fonts/Cormorant-Italic-VF.ttf") format("truetype");
-      font-weight: 300 700;
-      font-style: italic;
+      font-family: "Gilda";
+      src: url("assets/fonts/GildaDisplay-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Pinyon";
+      src: url("assets/fonts/PinyonScript-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
     }
     #root {
       position: absolute;
@@ -15,7 +21,7 @@
     #t5-div {
       position: absolute;
       left: 0;
-      top: 742px;
+      top: 716px;
       width: 1080px;
       height: 24px;
     }
@@ -25,17 +31,16 @@
       width: 1080px;
       text-align: center;
       white-space: nowrap;
-      font-family: "Cormorant", serif;
-      font-style: italic;
+      font-family: "Gilda", serif;
       --w: -20%;
       -webkit-mask-image: linear-gradient(90deg, #000 var(--w), transparent calc(var(--w) + 18%));
       mask-image: linear-gradient(90deg, #000 var(--w), transparent calc(var(--w) + 18%));
     }
     #t5-a {
-      top: 790px;
+      top: 736px;
       font-weight: 400;
-      font-size: 116px;
-      line-height: 140px;
+      font-size: 92px;
+      line-height: 190px;
       color: transparent;
       background: linear-gradient(100deg, #a77b40 0%, #e6cf9f 30%, #fff4dc 45%, #e6cf9f 60%, #9c7440 100%);
       background-size: 260% 100%;
@@ -43,11 +48,16 @@
       -webkit-background-clip: text;
       background-clip: text;
     }
+    .t5-s {
+      font-family: "Pinyon", cursive;
+      font-size: 150px;
+      margin-left: 0.06em;
+    }
     #t5-b {
-      top: 950px;
+      top: 936px;
       font-weight: 400;
-      font-size: 64px;
-      line-height: 80px;
+      font-size: 54px;
+      line-height: 70px;
       color: #f3e6cf;
     }
   </style>
@@ -59,7 +69,7 @@
         <path id="t5-dia" d="M540 4 L 548 12 L 540 20 L 532 12 Z" opacity="0" />
       </g>
     </svg>
-    <div id="t5-a" class="t5-line">Wajah baharu.</div>
+    <div id="t5-a" class="t5-line">Wajah <span class="t5-s">baharu.</span></div>
     <div id="t5-b" class="t5-line">Sentuhan yang sama.</div>
   </div>
   <script>

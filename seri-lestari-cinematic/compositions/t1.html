@@ -1,9 +1,15 @@
 <template>
   <style>
     @font-face {
-      font-family: "Cormorant";
-      src: url("assets/fonts/Cormorant-VF.ttf") format("truetype");
-      font-weight: 300 700;
+      font-family: "Gilda";
+      src: url("assets/fonts/GildaDisplay-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Pinyon";
+      src: url("assets/fonts/PinyonScript-Regular.ttf") format("truetype");
+      font-weight: 400;
       font-style: normal;
     }
     #root {
@@ -16,7 +22,7 @@
       position: absolute;
       left: 0;
       width: 1080px;
-      top: 712px;
+      top: 704px;
       height: 20px;
     }
     .t1-line {
@@ -25,10 +31,10 @@
       width: 1080px;
       text-align: center;
       white-space: nowrap;
-      font-family: "Cormorant", serif;
-      font-weight: 500;
-      font-size: 64px;
-      line-height: 80px;
+      font-family: "Gilda", serif;
+      font-weight: 400;
+      font-size: 44px;
+      line-height: 56px;
       --ls: 0.34em;
       --m: 600px;
       letter-spacing: var(--ls);
@@ -43,10 +49,16 @@
       mask-image: linear-gradient(90deg, transparent calc(50% - var(--m)), #000 calc(50% - var(--m) + 90px), #000 calc(50% + var(--m) - 90px), transparent calc(50% + var(--m)));
     }
     #t1-a {
-      top: 760px;
+      top: 742px;
     }
+    /* the hero word in script: no tracking (it would break the joins) */
     #t1-b {
-      top: 852px;
+      top: 788px;
+      font-family: "Pinyon", cursive;
+      font-size: 150px;
+      line-height: 190px;
+      letter-spacing: 0 !important;
+      padding-left: 0 !important;
     }
   </style>
   <div id="root" data-composition-id="t1" data-width="1080" data-height="1920">
@@ -58,7 +70,7 @@
       </g>
     </svg>
     <div id="t1-a" class="t1-line" data-layout-allow-overflow>SEBUAH</div>
-    <div id="t1-b" class="t1-line" data-layout-allow-overflow>PERJALANAN.</div>
+    <div id="t1-b" class="t1-line" data-layout-allow-overflow>Perjalanan.</div>
   </div>
   <script>
     (function () {

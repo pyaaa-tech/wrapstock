@@ -16,7 +16,7 @@ This guide rebuilds the rendered HyperFrames film (`out/seri-lestari-cinematic.m
 | `silk-base.jpg` / `silk-lit.jpg` | Burgundy silk plate (1240 × 2200), unlit and gold-lit. The lit version reveals a hidden ornamental damask. | Background, light reveal |
 | `lagu-full.wav` | Music, full track (20.0 s), levelled to about −15 LUFS | Soundtrack |
 | `sfx/*.mp3` | Bass impact, cinematic whoosh, riser, short whoosh, shimmer. Pixabay licence, no attribution required. | Sound design |
-| `fonts/Cormorant-*.ttf` | Cormorant Garamond (roman and italic, variable weight) | All typography: install on the Mac first |
+| `fonts/GildaDisplay-Regular.ttf`, `PinyonScript-Regular.ttf`, `TenorSans-Regular.ttf` | Typography: **Gilda Display** (headlines and sentences), **Pinyon Script** (only the hero words "Perjalanan." and "baharu."), **Tenor Sans** (small spaced capitals) | Install on the Mac first |
 
 **Palette:**
 
@@ -188,3 +188,12 @@ Keep every word and the logo inside x 140–940 and y 220–1500. All positions 
 
 - **Share ▸ Export Movie:** H.264, 1080 × 1920, 30 fps, Quality "Best", audio AAC 48 kHz stereo.
 - **Check the file:** 600 frames, 20.0 s. The audio should measure about −14 LUFS with true peak ≤ −1 dBTP. Use Compressor's loudness tools, or run `ffmpeg -af ebur128`.
+
+
+## Typography update
+
+The film now uses **Gilda Display** everywhere the shots above say "Cormorant" or "Cormorant Italic", with these exceptions:
+
+- "Perjalanan." (Scene 1, 150 pt) and "baharu." (Scene 5, 150 pt) are set in **Pinyon Script**. Don't animate tracking on the script words: it breaks the letter joins.
+- "SEBUAH" is Gilda Display, 44 pt, tracked 34 %.
+- The end-card labels are **Tenor Sans**: 30 pt for the place line and 24 pt for the announcement line.
