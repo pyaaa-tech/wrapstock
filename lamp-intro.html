@@ -176,7 +176,7 @@ function stateAt(t) {
 }
 
 // ---------- audio ----------
-let AC = null, out, revSend, noiseBuf, ambNodes = [];
+let AC = null, out, sfxOut, revSend, noiseBuf, ambNodes = [];
 function audioInit() {
   if (AC) return;
   const Ctor = window.AudioContext || window.webkitAudioContext;
@@ -187,12 +187,13 @@ function audioInit() {
   out = AC.createGain(); out.gain.value = .9; out.connect(comp); comp.connect(lim); lim.connect(AC.destination);
   const conv = AC.createConvolver(), len = AC.sampleRate * 2.4, ir = AC.createBuffer(2, len, AC.sampleRate);
   for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+  sfxOut = AC.createGain(); sfxOut.gain.value = 2; sfxOut.connect(out);
   conv.buffer = ir; revSend = AC.createGain(); revSend.gain.value = .35; revSend.connect(conv); conv.connect(out);
   noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
   const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
 }
-function route(node, wet = .25) {
-  node.connect(out);
+function route(node, wet = .25, dst = sfxOut) {
+  node.connect(dst);
   if (wet) { const s = AC.createGain(); s.gain.value = wet; node.connect(s); s.connect(revSend); }
 }
 function vca(t, a, peak, dec, wet) {
@@ -301,7 +302,7 @@ const SFX = {
 let mbus = null;
 function newBus() {
   if (mbus) { const old = mbus; old.gain.cancelScheduledValues(AC.currentTime); old.gain.setTargetAtTime(0, AC.currentTime, .06); setTimeout(() => old.disconnect(), 1500); }
-  mbus = AC.createGain(); mbus.gain.value = 1.15; route(mbus, .45);
+  mbus = AC.createGain(); mbus.gain.value = 1.15; route(mbus, .45, out);
 }
 function ramp(param, pts) { param.setValueAtTime(pts[0][1], pts[0][0]); for (let i = 1; i < pts.length; i++) param.linearRampToValueAtTime(pts[i][1], pts[i][0]); }
 // string/brass section: detuned saws through a lowpass, with vibrato and optional tremolo
