@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ms">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Hormat-menghormati di padang</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Plus Jakarta Sans"; src: url("assets/fonts/PlusJakartaSans.woff2") format("woff2"); font-weight: 200 800; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0b4a37; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Plus Jakarta Sans"; }
+      #stage { position: absolute; inset: 0; background: linear-gradient(180deg, #7fc4b4 0%, #cfe6c4 26%, #fff0c4 46%, #fff6e3 52%); }
+      #sun { position: absolute; left: 1180px; top: 90px; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(circle, #fff6e3 0%, #fbe3a3 30%, rgba(239,191,77,.55) 52%, rgba(239,191,77,0) 72%); }
+      .layer { position: absolute; left: 0; }
+      #field { position: absolute; left: 0; right: 0; top: 520px; height: 80px; background: linear-gradient(180deg, #3aa56b, #1f8a55); }
+      #track { position: absolute; left: 0; right: 0; top: 596px; bottom: 0; background: linear-gradient(180deg, #cf4b3f 0%, #c4232e 40%, #8f1a24 100%); }
+      .lane { position: absolute; left: 0; width: 100%; background: #fff6e3; }
+      .dash { position: absolute; left: 0; width: 5760px; }
+      .runner { position: absolute; }
+      .runner img { display: block; width: 100%; }
+      .flip { transform: scaleX(-1); }
+      .shadow { position: absolute; border-radius: 50%; background: rgba(60,8,14,.38); }
+      .prop { position: absolute; }
+      .prop img { display: block; width: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="9.8" data-width="1920" data-height="1080">
+      <div id="stage" class="clip" data-start="0" data-duration="9.8" data-track-index="0" data-layout-allow-overflow>
+        <div id="sun"></div>
+        <svg id="hill-far" class="layer" data-layout-allow-overflow style="top:170px" width="4200" height="380" viewBox="0 0 4200 380"><path fill="#4f9f86" d="M0 380V250L240 180 420 220 700 90 860 40 930 78 1010 50 1180 160 1400 210 1650 150 1900 230 2150 170 2400 80 2560 30 2640 70 2720 44 2900 170 3200 230 3500 150 3800 220 4200 170V380Z"/><path fill="#3f8f76" opacity=".55" d="M860 40 930 78 1010 50 1180 160 1400 210 1200 236 1040 150 960 190 900 120ZM2560 30 2640 70 2720 44 2900 170 3080 212 2860 226 2740 140 2660 180 2600 112Z"/></svg>
+        <svg id="hill-near" class="layer" data-layout-allow-overflow style="top:330px" width="5200" height="230" viewBox="0 0 5200 230"><path fill="#1f7a55" d="M0 230V120Q200 40 420 110T860 90 1300 120 1760 70 2200 118 2640 80 3080 120 3520 74 3960 116 4400 82 5200 120V230Z"/><g fill="#0b4a37"><circle cx="300" cy="120" r="58"/><circle cx="380" cy="140" r="46"/><circle cx="980" cy="118" r="62"/><circle cx="1070" cy="140" r="44"/><circle cx="1700" cy="112" r="60"/><circle cx="2360" cy="120" r="64"/><circle cx="2450" cy="142" r="46"/><circle cx="3050" cy="124" r="58"/><circle cx="3700" cy="114" r="62"/><circle cx="4300" cy="122" r="58"/></g></svg>
+        <div id="field"></div>
+        <div id="track" data-layout-allow-overflow></div>
+        <div id="cast" data-layout-allow-overflow></div>
+      </div>
+    </div>
+    <script>
+      const D = 9.8;
+      const tl = gsap.timeline({ paused: true });
+      const track = document.getElementById("track"), cast = document.getElementById("cast");
+      const add = (p, cls, css, html = "") => { const e = document.createElement("div"); e.className = cls; e.style.cssText = css; e.innerHTML = html; p.appendChild(e); return e; };
+      // lorong balapan (perspektif)
+      [[0, 5], [56, 5], [136, 7], [252, 9], [412, 12]].forEach(([y, h], i) => {
+        add(track, "lane", `top:${y}px;height:${h}px;opacity:.92`);
+        const d = add(track, "dash", `top:${y + h + 14 + i * 10}px;height:${3 + i * 2}px;opacity:.26;background:repeating-linear-gradient(90deg,#fff6e3 0 ${90 + i * 50}px,transparent ${90 + i * 50}px ${360 + i * 120}px)`);
+        d.setAttribute("data-layout-allow-overflow", "");
+        tl.fromTo(d, { x: 0 }, { x: -(1500 + i * 560), duration: D, ease: "none" }, 0);
+      });
+      tl.fromTo("#hill-far", { x: 0 }, { x: -170, duration: D, ease: "none" }, 0);
+      tl.fromTo("#hill-near", { x: -40 }, { x: -760, duration: D, ease: "none" }, 0);
+      tl.fromTo("#sun", { scale: 0.9, y: 40 }, { scale: 1.12, y: -30, duration: D, ease: "sine.inOut" }, 0);
+      // pelari pelbagai warna kulit: [fail, x, kaki y, saiz, mula, rentak]
+      const R = [
+        ["lari2", 760, 672, 215, 0.25, 0.31],
+        ["lari5", 1090, 690, 235, 0.1, 0.29],
+        ["lari4", 1480, 676, 220, 0.45, 0.3],
+        ["lari1", 1270, 838, 300, 0.3, 0.32],
+        ["lari3", 1580, 872, 330, 0.0, 0.3],
+      ];
+      R.forEach(([file, x, foot, s, at, beat], i) => {
+        const w = add(cast, "runner", `left:${x}px;top:${foot - s}px;width:${s}px;z-index:${foot}`);
+        w.id = "pelari-" + (i + 1);
+        const sh = add(w, "shadow", `left:${s * 0.16}px;top:${s * 0.93}px;width:${s * 0.68}px;height:${s * 0.09}px`);
+        const b = add(w, "", "position:relative", `<div class="flip"><img src="assets/${file}.png" alt=""></div>`);
+        tl.fromTo(w, { x: -x - s - 120 }, { x: 0, duration: 1.7, ease: "power3.out" }, at);
+        tl.to(w, { x: [46, -38, 60, -30, 40][i], duration: 3.4, ease: "sine.inOut", yoyo: true, repeat: 1 }, at + 1.8);
+        const n = Math.floor((D - 0.05) / beat) - 1;
+        tl.fromTo(b, { y: 0, rotation: -3 }, { y: -s * 0.13, rotation: 4, duration: beat, ease: "sine.out", yoyo: true, repeat: n }, 0);
+        tl.fromTo(sh, { scaleX: 1, opacity: 1 }, { scaleX: 0.7, opacity: 0.55, duration: beat, ease: "sine.out", yoyo: true, repeat: n }, 0);
+      });
+      const prop = (file, s, z) => add(cast, "prop", `left:0;top:0;width:${s}px;z-index:${z}`, `<img src="assets/${file}.png" alt="">`);
+      // bola sepak melantun di hadapan
+      const bola = prop("bola", 118, 900);
+      tl.fromTo(bola, { x: -200 }, { x: 1890 - 260, duration: 2.0, ease: "power2.out" }, 0.2);
+      tl.to(bola, { x: 1150, duration: 3.2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 2.3);
+      tl.fromTo(bola, { rotation: 0 }, { rotation: 1500, duration: D, ease: "none" }, 0);
+      tl.fromTo(bola, { y: 800 }, { y: 690, duration: 0.38, ease: "power2.out", yoyo: true, repeat: 24 }, 0.1);
+      // bola tampar: hantaran antara rakan
+      const v = prop("tampar", 104, 700);
+      const hops = [[860, 1190], [1190, 1580], [1580, 1190], [1190, 860], [860, 1580], [1580, 1190], [1190, 1580]];
+      tl.fromTo(v, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)" }, 1.75);
+      hops.forEach(([a, b], i) => {
+        const t0 = 1.8 + i * 1.12;
+        tl.fromTo(v, { x: a }, { x: b, duration: 1.1, ease: "none", immediateRender: false }, t0);
+        tl.fromTo(v, { y: 400 }, { y: 150, duration: 0.55, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, t0);
+      });
+      tl.fromTo(v, { rotation: 0 }, { rotation: 900, duration: D, ease: "none" }, 0);
+      // raket + hati emas apabila "sesama kita"
+      const rk = prop("badminton", 190, 400);
+      tl.fromTo(rk, { x: 330, y: -240, rotation: -30 }, { x: 330, y: 150, rotation: 8, duration: 1.0, ease: "back.out(1.4)" }, 1.0);
+      tl.to(rk, { y: 185, rotation: -6, duration: 1.7, ease: "sine.inOut", yoyo: true, repeat: 3 }, 2.05);
+      [[840, 372], [1180, 350], [1560, 352], [1400, 440], [1720, 446]].forEach(([x, y], i) => {
+        const h = prop("hati-emas", 96, 950);
+        const t0 = 5.85 + i * 0.16;
+        tl.fromTo(h, { x, y: y + 90, scale: 0 }, { y, scale: 1, duration: 0.5, ease: "back.out(2)" }, t0);
+        tl.to(h, { y: y - 70, duration: D - t0 - 0.55, ease: "sine.out" }, t0 + 0.52);
+      });
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

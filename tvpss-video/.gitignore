@@ -1,0 +1,15 @@
+node_modules
+dist
+build
+.DS_Store
+.env
+out
+.hyperframes
+snapshots
+
+# Media sekolah (imej murid, suara, video): repositori ini awam, jadi tidak dikomit
+public/img
+public/video
+public/audio
+public/icons/logo-sksgp.png
+hyperframes/petikan/assets/kelas-blur.jpg
