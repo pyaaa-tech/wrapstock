@@ -33,11 +33,12 @@ export type Shot = {
 
 const I = (n: string) => staticFile(`img/${n}.jpg`);
 
+/** 01-pagar: papan tanda berejaan salah berada di x < 0.405, jadi tepi kiri setiap bingkai mesti > 0.408 */
 export const SHOTS: Shot[] = [
   { id: "00 Intro logo Flow", at: 0, tr: "cut", d: 0, scene: "logo" },
-  { id: "01a Pagar", at: 7.5, tr: "dissolve", d: 0.8, img: I("01-pagar"), from: [0.5, 0.5, 1.0], to: [0.52, 0.51, 1.1] },
+  { id: "01a Pagar", at: 7.5, tr: "dissolve", d: 0.8, img: I("01-pagar"), from: [0.71, 0.29, 1.71], to: [0.685, 0.55, 1.85] },
   { id: "01b Tajuk", at: 14.45, tr: "dissolve", d: 0.5, scene: "tajuk" },
-  { id: "01c Salam di pagar", at: 17.4, tr: "wipe", d: 0.8, img: I("01-pagar"), from: [0.7, 0.56, 1.52], to: [0.75, 0.56, 1.82] },
+  { id: "01c Salam di pagar", at: 17.4, tr: "wipe", d: 0.8, img: I("01-pagar"), from: [0.7, 0.57, 1.95], to: [0.75, 0.57, 2.2] },
   { id: "02a Perhimpunan", at: 24.75, tr: "wipe", d: 0.8, img: I("02-perhimpunan"), from: [0.5, 0.5, 1.0], to: [0.5, 0.46, 1.14] },
   { id: "02b Barisan murid", at: 33.75, tr: "dissolve", d: 0.7, img: I("02-perhimpunan"), from: [0.4, 0.66, 1.62], to: [0.5, 0.58, 1.4] },
   { id: "02c Pentas & nama sekolah", at: 39.35, tr: "dissolve", d: 0.7, img: I("02-perhimpunan"), from: [0.5, 0.5, 1.7], to: [0.49, 0.36, 1.45] },
@@ -51,7 +52,7 @@ export const SHOTS: Shot[] = [
   { id: "06 Salam pakcik", at: 81.35, tr: "slide", d: 0.7, img: I("06-salam-pakcik"), from: [0.5, 0.46, 1.0], to: [0.53, 0.42, 1.17] },
   { id: "06b Guru", at: 88.55, tr: "dissolve", d: 0.5, img: I("11-salam-guru"), square: true, from: [0.5, 0.36, 1.02], to: [0.5, 0.34, 1.14] },
   { id: "05b Staf kebersihan", at: 92.55, tr: "dissolve", d: 0.45, img: I("05-tong-sampah"), from: [0.33, 0.38, 1.7], to: [0.32, 0.35, 1.9] },
-  { id: "01d Staf keselamatan", at: 95.95, tr: "dissolve", d: 0.35, img: I("01-pagar"), from: [0.63, 0.55, 2.05], to: [0.625, 0.545, 2.18] },
+  { id: "01d Staf keselamatan", at: 95.95, tr: "dissolve", d: 0.35, img: I("01-pagar"), from: [0.655, 0.55, 2.05], to: [0.645, 0.545, 2.18] },
   { id: "07a Kantin", at: 97.6, tr: "dissolve", d: 0.4, img: I("07-kantin"), from: [0.5, 0.5, 1.0], to: [0.51, 0.47, 1.12] },
   { id: "07b Kantin dekat", at: 101.4, tr: "dissolve", d: 0.6, img: I("07-kantin"), from: [0.57, 0.42, 1.5], to: [0.54, 0.44, 1.32] },
   ADA_GAMBAR_SUKAN
