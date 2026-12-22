@@ -74,8 +74,7 @@ export const Sahabat: React.FC = () => { const t = useT(), a = k(40) - 0.12, tep
 export const Gilap: React.FC = () => { const t = useT(), a = k(42) - 0.12, g = k(45), s = t > g ? sin(t - g, 1.7) : 0; return (
   <Halaman seed={8} rona={K.lemon} panel="kanan">
     <Bulat x={1430} y={570} r={350} at={a} c={K.langit} /><Sinar x={1430} y={560} c="#fff" r={560} o={ramp(t, g, g + 0.5) * 0.7} n={12} laju={24} />
-    <P x={1430} y={580} at={a + 0.08} masuk="putar" apung={0}><Maskot j="bintang" t={t} tinggi={700} p={{ ...lambai(t), mata: t > g ? "pejam" : "biasa", mulut: "buka" }} /></P>
-    {t > g ? <div style={{ position: "absolute", left: 1500 + s * 90, top: 430 + s * 60, width: 170, height: 120, background: "#fff", borderRadius: "40px 24px 44px 20px", border: `6px dashed ${K.biru}`, transform: `translate(-50%,-50%) rotate(${s * 18 - 12}deg)`, boxShadow: "0 12px 16px rgba(20,24,20,.25)" }} /> : null}
+    <P x={1430} y={580} at={a + 0.08} masuk="putar" apung={0}><Maskot j="bintang" t={t} tinggi={700} p={t > g ? { tk: [-20, 24], tn: [62 + 16 * s, 190 + 22 * s], miring: 3 * s, mata: "pejam", mulut: "buka" } : { ...lambai(t), mulut: "buka" }} pegang={t > g ? <g transform={`rotate(${s * 16 - 10})`}><path d="M-44-24Q-20-40 6-32Q34-44 46-22Q54 4 42 26Q18 40-6 30Q-32 40-46 20Q-54-2-44-24Z" fill="#fff" stroke={K.biru} strokeWidth={4} strokeLinejoin="round" /><path d="M-34-14Q-12-24 8-18Q26-26 36-12" fill="none" stroke={K.langit} strokeWidth={4} strokeDasharray="7 6" /></g> : undefined} /></P>
     {[0, 1, 2, 3].map((i) => <Ik key={i} n="kilau" seed={`g${i}`} x={[1160, 1720, 1700, 1180][i]} y={[320, 300, 850, 820][i]} w={[130, 160, 120, 110][i]} at={g + 0.15 + i * 0.28} />)}
     <Teks dari={42} x={70} y={540} w={880} saiz={92} s="dan *potensi diri / #digilap / setiap hari." />
   </Halaman>); };

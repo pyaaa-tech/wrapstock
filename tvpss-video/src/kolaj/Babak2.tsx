@@ -174,5 +174,5 @@ export const Penutup: React.FC<{ mula: number }> = ({ mula }) => { const t = use
     <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 446, background: "linear-gradient(transparent, #04110d 19%)" }} />
     <Sepanduk x={960} y={862} at={k(302) - 0.1} rot={-1.5} c="#fff" warna={K.hijau} saiz={66} masuk="bawah">TVPSS SK SRI GUNUNG PULAI</Sepanduk>
     <Teks dari={299} x={460} y={758} w={1000} saiz={46} gelap rata="center" s="Dibawakan khas oleh" />
-    <div style={{ position: "absolute", left: 0, right: 0, top: 955, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 40, color: K.emas, opacity: ramp(t, k(304), k(304) + 0.4), letterSpacing: 0.5 }}>Langkah Sederap Menggapai Kecemerlangan</div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 955, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 40, color: K.emas, opacity: ramp(t, k(304), k(304) + 0.4), letterSpacing: 0.5 }}>TVPSS • Langkah Sederap Menggapai Kecemerlangan</div>
   </AbsoluteFill>); };
