@@ -47,6 +47,9 @@ for i in(147,150,156,158,160): ad("whoosh-short.mp3",K[i]-.02,-17); ad("pop.mp3"
 for i in range(0,22,2): ad("pop.mp3",K[165]+i*.135+.8,-25)        # hati jatuh dalam balang
 a=K[178]-.1
 for i in range(1,5): ad("pop.mp3",a+i*.8,-23)                     # bola
+ad("pop.mp3",K[32]+.42,-17); ad("pop.mp3",K[34]+.1,-19)                    # biji benih dan matahari
+for i in range(3): ad("click-soft.mp3",K[185]+.1+i*.16,-19)
+ad("whoosh-short.mp3",K[186]+.05,-20)
 for i in(191,192,194): ad("pop.mp3",K[i]+.05,-17)
 for i in range(5): ad("impact-bass-2.mp3",K[203]+i*.2+.22,-22); ad("click.mp3",K[223]+i*.32+.08,-18)
 for i in(213,220,229,236,242): ad("impact-bass-2.mp3",K[i]+.18,-18)

@@ -54,15 +54,16 @@ export const Lembaran: React.FC = () => { const t = useT(), a = k(22) - 0.1, D =
     <Teks dari={22} x={985} y={560} w={880} saiz={76} s="bermulanya satu lagi / $lembaran $indah / dalam perjalanan / *ilmu kita." />
   </Halaman>); };
 /** pokok impian: benih tumbuh jadi bintang */
-export const Impian: React.FC = () => { const t = useT(), a = k(31) - 0.1, g = ramp(t, k(38) - 0.5, k(39) + 0.6, Easing.inOut(Easing.cubic)), d = (n: number) => pegas(t, k(38) - 0.3 + n * 0.22, 9, 160), b = pegas(t, k(39) + 0.25, 8, 150); const Y = 780 - 420 * g, sw = sin(t, 0.35) * 8 * g; return (
+export const Impian: React.FC = () => { const t = useT(), a = k(31) - 0.1, jatuh = k(32), g = 0.52 * ramp(t, jatuh + 0.45, k(37) + 0.2, Easing.inOut(Easing.quad)) + 0.48 * ramp(t, k(38) - 0.25, k(39) + 0.5, Easing.inOut(Easing.cubic)), d = (n: number) => pegas(t, [k(33) + 0.2, k(35), k(38), k(38) + 0.35][n], 9, 160), biji = ramp(t, jatuh, jatuh + 0.42, Easing.in(Easing.quad)), b = pegas(t, k(39) + 0.25, 8, 150); const Y = 780 - 420 * g, sw = sin(t, 0.35) * 8 * g; return (
   <Halaman seed={6} rona={K.pudina} panel="kanan">
     <Bulat x={1430} y={560} r={350} at={a} c={K.langit} />
     <svg style={{ position: "absolute", inset: 0, overflow: "visible" }} width={1920} height={1080}><g filter="url(#pelekat)">
       <path d={`M1430 800Q${1420 - sw} ${(800 + Y) / 2} ${1430 + sw} ${Y}`} stroke="#239a58" strokeWidth={22} fill="none" strokeLinecap="round" />
       {[0, 1, 2, 3].map((i) => { const y = 740 - i * 92, s = i % 2 ? 1 : -1; return y > Y - 10 ? <g key={i} transform={`translate(${1430 + (i / 4) * sw} ${y}) scale(${s * d(i)} ${d(i)}) rotate(${sin(t, 0.6, i / 4) * 5})`}><path d="M0 0Q40-74 142-62Q118 24 0 0Z" fill="url(#gHijau)" /><path d="M8-4Q60-34 120-52" stroke="#0a4d37" strokeWidth={4} fill="none" opacity={0.4} /></g> : null; })}
       <path d="M1290 792H1570L1540 960Q1536 976 1518 976H1342Q1324 976 1320 960Z" fill="url(#gJingga)" /><rect x={1272} y={764} width={316} height={50} rx={14} fill="#ee6a1c" /></g></svg>
+    {t > jatuh && biji < 1 ? <Img src={staticFile("ik/bintang.webp")} style={{ position: "absolute", left: 1430 - 55, top: 180 + 540 * biji, width: 110, transform: `rotate(${biji * 320}deg)` }} /> : null}
     <div style={{ position: "absolute", left: 1430 + sw, top: Y - 30, transform: `translate(-50%,-50%) scale(${b}) rotate(${(1 - b) * 180 + sw}deg)`, width: 330 }}><Img src={staticFile("ik/bintang.webp")} style={{ width: "100%" }} /></div>
-    <Ik n="kilau" x={1720} y={330} w={140} at={k(39) + 0.5} /><Ik n="jus" x={1160} y={870} w={170} at={k(36)} rot={16} />
+    <Ik n="kilau" x={1720} y={330} w={140} at={k(39) + 0.5} /><Ik n="matahari" x={1130} y={250} w={210} at={k(34)} rot={-8} />
     <Teks dari={31} x={70} y={540} w={880} saiz={74} s="Selamat datang kembali / ke tempat di mana / $impian #disemai," />
   </Halaman>); };
 export const Sahabat: React.FC = () => { const t = useT(), a = k(40) - 0.12, tepuk = Math.max(0, sin(t - a, 1.4)); const A: Pose = { tn: [100 + 24 * tepuk, 6], tk: [-24, 26], mulut: "buka", lompat: 14 * tepuk }, B: Pose = { tk: [-100 - 24 * tepuk, -6], tn: [24, -26], mulut: "buka", lompat: 14 * tepuk }; return (

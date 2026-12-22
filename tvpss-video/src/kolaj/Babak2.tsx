@@ -71,11 +71,12 @@ export const Sukan: React.FC = () => { const t = useT(), a = k(178) - 0.1, u = (
     <P x={1190} y={740} at={a + 0.18} masuk="bawah" apung={0}><Budak r={sukan(MURID.sofia, "#1fa571")} seed="s" t={t} tinggi={480} p={pukul(kk, 1)} raket="n" /></P><P x={1730} y={740} at={a + 0.24} masuk="bawah" apung={0}><Budak r={sukan(MURID.meiling, "#1f4fa3")} seed="l" t={t} tinggi={480} p={pukul(!kk, -1)} raket="k" /></P>
     <svg width={60} height={70} viewBox="-30 -20 60 70" style={{ position: "absolute", left: sx - 30, top: sy - 30, transform: `rotate(${(kk ? 1 : -1) * (vf * 150 - 160)}deg)`, zIndex: 4, overflow: "visible" }}><path d="M-10 0L-26 44H26L10 0Z" fill="#fff" stroke={K.dakwat} strokeWidth={4} strokeLinejoin="round" /><circle r={13} fill={K.merah} stroke={K.dakwat} strokeWidth={4} /></svg>
   </Halaman>); };
-export const AmanSelesa: React.FC = () => { const D = [[191, "perisai", "#7fb4ff"], [192, "sofa", K.emas], [194, "pelangi", "#ffb3c4"]] as const; return (
+export const AmanSelesa: React.FC = () => { const t = useT(), a = k(185) - 0.1, D = [[191, "perisai", "#7fb4ff"], [192, "sofa", K.emas], [194, "pelangi", "#ffb3c4"]] as const; return (
   <Halaman seed={24} panel="atas" rona={K.pudina}>
     <Teks dari={185} x={90} y={210} w={1740} saiz={70} s="agar suasana sekolah kita / sentiasa terasa / ^aman, $selesa dan !harmoni." />
-    {D.map(([i, n, c], q) => <React.Fragment key={n}><Bulat x={380 + q * 580} y={690} r={230} at={k(i) - 0.12} c={c} penuh /><Ik n={n} x={380 + q * 580} y={690} w={370} at={k(i) - 0.05} apung={9} /></React.Fragment>)}
-    <Ik n="merpati" x={670} y={500} w={170} at={k(189)} masuk="kiri" apung={18} /><Ik n="muzik" x={1290} y={850} w={140} at={k(194) + 0.2} rot={10} />
+    {D.map(([i, n, c], q) => <React.Fragment key={n}><Bulat x={380 + q * 580} y={690} r={230} at={a + 0.12 + q * 0.16} c="#fff" penuh /><Bulat x={380 + q * 580} y={690} r={230} at={k(i) - 0.12} c={c} penuh />
+      {t < k(i) ? <P x={380 + q * 580} y={690} at={a + 0.3 + q * 0.16} masuk="pop" apung={6}><Img src={staticFile(`ik/${n}.webp`)} style={{ width: 300, filter: "grayscale(1) brightness(1.15)", opacity: 0.32, transform: `rotate(${sin(t, 0.7, q / 3) * 7}deg)` }} /></P> : null}<Ik n={n} x={380 + q * 580} y={690} w={370} at={k(i) - 0.05} masuk="hentak" apung={9} /></React.Fragment>)}
+    <P x={1660} y={330} at={k(186)} masuk="kanan" apung={5} z={3}><Maskot j="loceng" t={t} tinggi={300} p={lambai(t)} /></P><Ik n="merpati" x={670} y={500} w={170} at={k(189)} masuk="kiri" apung={18} /><Ik n="muzik" x={1290} y={850} w={140} at={k(194) + 0.2} rot={10} />
   </Halaman>); };
 export const RumahKedua: React.FC = () => { const a = k(195) - 0.1; return (
   <Halaman seed={25} rona={K.lemon} panel="kanan">
